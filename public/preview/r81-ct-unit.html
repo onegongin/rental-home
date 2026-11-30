@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 r81 · 계약할 호실</title>
+<link rel="stylesheet" href="style-tokens.css">
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:22px;margin:0 0 6px}.lead{color:var(--sub);font-size:14px;margin:0 0 18px;line-height:1.6}
+h2{font-size:16px;margin:0 0 10px}
+.box{padding:16px 18px;margin-bottom:16px}
+.note{font-size:13px;color:var(--sub);line-height:1.75}.note b{color:var(--fg)}
+.why{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.why div{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13.5px;line-height:1.7;background:#fff}
+.bad{color:#c8381e;font-weight:800}.ok{color:#157a3f;font-weight:800}
+.opt{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt>div{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+.opt>.rc{border-color:#0066cc;background:#f5f9ff;box-shadow:0 0 0 2px #0066cc inset}
+.rec{display:inline-block;font-size:10.5px;font-weight:800;background:#0066cc;color:#fff;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px}
+.ctbox{border:1px solid #d2d2d7;border-radius:12px;padding:12px;margin-top:10px;background:#fff;font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.lb{width:78px;color:#6e6e73;font-weight:700;font-size:12.5px}
+.chip{border:1px solid #d2d2d7;border-radius:9999px;padding:4px 11px;font-size:12.5px;font-weight:700;background:#fff}
+.chip.on{background:#0066cc;border-color:#0066cc;color:#fff}
+.sel{border:1px solid #d2d2d7;border-radius:8px;padding:4px 10px;font-size:13px;background:#fff}
+.sel.auto{border-color:#157a3f;background:#eaf6ee;color:#157a3f;font-weight:800}
+.warn{background:#fdecea;color:#c8381e;border-radius:8px;padding:7px 10px;font-size:12.5px;font-weight:700;margin-top:4px}
+.info{background:#eaf6ee;color:#157a3f;border-radius:8px;padding:7px 10px;font-size:12.5px;font-weight:700;margin-top:4px}
+.grid{display:grid;grid-template-columns:30px repeat(3,46px);gap:3px;margin-top:10px;font-size:11px}
+.grid span{border-radius:3px;line-height:20px;text-align:center;background:#f0f0f2;position:relative}
+.grid .ax{background:none;color:#8e8e93}
+.grid .hl{box-shadow:0 0 0 2px #1d1d1f}
+.bd{position:absolute;top:-5px;right:-5px;font-size:9px;font-weight:900;line-height:1;color:#fff;border-radius:9999px;padding:2px 4px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.why,.opt,.cmp{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>시안 r81 · 계약 진행이 동호배치표에 안 나오는 문제 (104-1402)</h1>
+<p class="lead">점검해 보니 기능은 그대로 있습니다. 다만 <b>그 상담카드에 '계약할 호실' 칸이 비어 있어서</b> 동호배치표가 어느 호실에 '중'을 붙일지 몰랐습니다.</p>
+
+<div class="card box"><h2>① 원인 — 실제 카드 (11-30 신규분양 매수 카드)</h2>
+<div class="why">
+<div>관심호실 : <b>104동 1402호</b> <span class="ok">✓ 적혀 있음</span><br>계약관리 단계 : <b>계약중</b> <span class="ok">✓ 골라져 있음</span><br>계약할 호실 : <span class="bad">— 비어 있음</span><br>적용가 : <span class="bad">— 비어 있음</span> (호실을 골라야 자동으로 채워짐)</div>
+<div>동호배치표의 '가' · '중' 표시, 계약완료 초록 칸, 전환상태 · 계약자DB 자동 입력은 모두 <b>'계약할 호실'</b>을 기준으로 합니다.<br>관심호실은 "보고 싶은 호실"이라 여러 개일 수 있어서 기준으로 쓰지 않았습니다. → 단계만 고르고 호실을 안 고르면 <b>아무 데도 안 나옴</b></div>
+</div>
+</div>
+
+<div class="card box"><h2>② 고치는 방법</h2>
+<div class="opt">
+<div class="rc"><b>A안 <span class="rec">추천</span> 단계를 고르면 호실을 자동으로 채움 + 비어 있으면 저장 막음</b>
+<p class="note">· 가계약 · 계약중 · 계약완료를 누를 때 계약할 호실이 비어 있고 <b>관심호실이 1개</b>면 → 그 호실로 자동 채움(적용가도 자동)<br>· 관심호실이 2개 이상 · 없음 → 빨간 안내 + <b>저장 안 됨</b> ("계약할 호실을 골라 주세요")<br>· 지금 비어 있는 카드(104-1402 1건)는 제가 <b>계약할 호실 = 104-1402</b> 로 채워 둠 → 바로 '중' 표시<br>· 전환상태 · 계약자DB · 청구서까지 모두 맞게 이어짐</p>
+<div class="ctbox">
+<div class="row"><span class="lb">단계</span><span class="chip">○ 가계약</span><span class="chip on">● 계약중</span><span class="chip">○ 계약완료</span></div>
+<div class="row"><span class="lb">계약할 호실</span><span class="sel auto">104동 ▾</span><span class="sel auto">1402호 ▾</span></div>
+<div class="info">✓ 관심호실 104동 1402호로 채웠습니다 (다르면 바꿔 주세요)</div>
+<div class="row" style="margin-top:8px"><span class="lb">적용가</span><b>매입보장가 자동</b></div>
+</div>
+<div class="ctbox">
+<div class="row"><span class="lb">단계</span><span class="chip">○ 가계약</span><span class="chip on">● 계약중</span><span class="chip">○ 계약완료</span></div>
+<div class="row"><span class="lb">계약할 호실</span><span class="sel">동 ▾</span><span class="sel">호 ▾</span></div>
+<div class="warn">⚠ 관심호실이 2개라 자동으로 못 골랐어요 — 계약할 호실을 골라 주세요 (안 고르면 저장 안 됨)</div>
+</div>
+</div>
+<div><b>B안 동호배치표만 관심호실로 대신 표시</b>
+<p class="note">· 계약할 호실이 비어 있으면 관심호실(1개일 때)에 '가' · '중'을 붙임<br>· 카드 자료는 그대로라 <b>적용가 · 전환상태 · 계약완료 → 계약자DB 자동 입력은 계속 빠짐</b><br>· 같은 일이 또 생길 수 있음</p>
+</div>
+</div>
+</div>
+
+<div class="card box"><h2>③ 고친 뒤 동호배치표 (104동 일부)</h2>
+<div class="cmp">
+<div><p class="note" style="margin:0"><b>지금</b> — 1402 변화 없음</p>
+<div class="grid">
+<span class="ax">15F</span><span>1501</span><span>1502</span><span>1503</span>
+<span class="ax">14F</span><span>1401</span><span class="hl">1402</span><span>1403</span>
+<span class="ax">13F</span><span>1301</span><span>1302</span><span>1303</span>
+</div></div>
+<div><p class="note" style="margin:0"><b>고친 뒤</b> — 계약중 = 파란 '중' · 가계약 = 주황 '가'</p>
+<div class="grid">
+<span class="ax">15F</span><span>1501</span><span>1502</span><span>1503</span>
+<span class="ax">14F</span><span>1401</span><span class="hl">1402<b class="bd" style="background:#0066cc">중</b></span><span>1403</span>
+<span class="ax">13F</span><span>1301</span><span>1302</span><span>1303</span>
+</div></div>
+</div>
+<p class="note" style="margin-top:10px">· 표시 모양은 예전에 정한 그대로입니다 (시안 r52). 호실 상세 '세대 이력' 단계 줄도 같이 나옵니다.</p>
+</div>
+
+<div class="card box"><h2>함께 알려 드릴 것</h2>
+<p class="note" style="margin:0">· 11-25 카드(104-2702 가계약)는 계약할 호실이 들어 있어 정상입니다. 다만 <b>같은 손님</b>의 카드라면 동호배치표는 '그 손님의 가장 최근 카드'만 보므로, 최근 카드(11-30)가 1402로 채워지면 2702의 '가'는 빠집니다 (손님이 호실을 바꾼 것으로 봄).<br>· 정해 주실 것: <b>A안 (추천)</b> / B안</p>
+</div>
+</div></body></html>
