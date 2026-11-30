@@ -69,7 +69,7 @@ test('준비: 대표 · 관리자 · 권한자 · 직원, 상담카드 3장 · �
   top = await mk('권한나', '권한자', '5.5.5.3');
   staff = await mk('직원다', '직원', '5.5.5.4');
   await pushRow(boss, 'c', 'c1', { id: 'c1', kind: 'buyer', at: '2026-10-20 10:00', name: '김매수', phone: '010-1111-2222', writer: '대표', mgr: '직원다', text: '80A 전세 찾음', consent: { mkt: true } });
-  await pushRow(boss, 'c', 'c2', { id: 'c2', kind: 'buyer', at: '2026-11-02 15:00', name: '김매수', phone: '01011112222', writer: '대표', text: '다시 문의' });
+  await pushRow(boss, 'c', 'c2', { id: 'c2', kind: 'buyer', at: '2026-11-02 15:00', name: '김매수', phone: '01011112222', writer: '대표', text: '다시 문의', ct: { gd: '상하' } });
   await pushRow(boss, 'c', 'c3', { id: 'c3', kind: 'owner', at: '2026-11-01 09:00', unit: '101-1503', name: '윤소유', phone: '010-3131-4141', writer: '대표', trades: { jeonse: { dep: '52000', move: '협의' } } });
   const g = agent('5.5.5.9');
   assert.equal((await g('/api/public/lead', { body: { card: { id: 'g1730000000000', kind: 'client', at: '2026-11-03 09:30', name: '홍길동', phone: '010-2222-3333', interest: '80B', text: '원래 문의', consent: { req: true, mkt: true } } } })).status, 200);
@@ -96,6 +96,9 @@ test('내보내기: 고객DB 는 연락처로 묶음 · 조건 · 가림 · 관�
   const cu = sh('customers'), kim = cu.rows.find(x => x[col(cu, '성명')] === '김매수');
   assert.equal(kim[col(cu, '상담 수')], 2, '같은 번호 두 장 → 한 사람');
   assert.equal(sh('consults').rows.length, 4);
+  const cs = sh('consults');
+  assert.deepEqual(cs.cols.slice(3, 6), ['호실', '감도', '성명'], '감도 칸 = 호실 · 성명 사이 (상담이력대장과 같게)');
+  assert.deepEqual(cs.rows.map(x => x[col(cs, '감도')]).filter(Boolean), ['상하']);
   const ld = sh('leads');
   assert.equal(ld.rows.length, 1);
   assert.equal(ld.rows[0][col(ld, '문의')], '원래 문의');
