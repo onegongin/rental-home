@@ -22,7 +22,7 @@ test('규칙: 칸 검사 · 블록 · 개인정보 · 점검', () => {
 
 const KEY = 'news-office';
 let mf;
-before(async () => { mf = createTestHarness({ workers: [{ configPath: './wrangler.jsonc', secrets: { STAFF_KEY: KEY, TURNSTILE_SECRET: '' } }] }); await mf.listen(); });
+before(async () => { mf = createTestHarness({ workers: [{ configPath: './wrangler.jsonc', secrets: { STAFF_KEY: KEY, TURNSTILE_SECRET: '', INDEXNOW_KEY: 'newskey0123456789', INDEXNOW_API: 'http://127.0.0.1:9/indexnow' } }] }); await mf.listen(); });
 after(() => mf && mf.close());
 function agent(ipAddr) {
   const jar = {};
@@ -78,12 +78,17 @@ test('API · 검색용 페이지: 쓰기 · 공개 · 목록 · 사이트맵 · 
   assert.doesNotMatch((await guest('/daelasoo/news?c=loc')).text, /maeip-bojang/);
   assert.match((await guest('/daelasoo/sitemap.xml')).text, /\/news\/maeip-bojang<\/loc>/);
   assert.match((await guest('/daelasoo/rss.xml')).text, /<title>첨단대라수1차 매입보장 — 3년 뒤 분양가에<\/title>/);
+  // 새 글 바로 알림 (시안 r82): 공개 순간 그 글 · 목록 · 사이트맵 (테스트 주소라 연결 실패 = 0)
+  const pg1 = (await boss('/api/staff/ads')).json.seo.pings.find(x => /^분양 소식 공개/.test(x.why));
+  assert.ok(pg1 && pg1.urls.includes('https://rental-home.kr/daelasoo/news/maeip-bojang') && pg1.urls.includes('https://rental-home.kr/daelasoo/sitemap.xml'));
+  assert.match(pg.text, /og:site_name" content="첨단대라수1차 분양 안내"/);
   const pub = (await guest('/api/public/news')).json.rows;
   assert.deepEqual(pub.map(x => [x.slug, x.cat, x.cover]), [['maeip-bojang', '매입보장', 'assets/dls/sky1.jpg']]);
 
   // 공개 글 고칠 때도 개인정보 막음 · 내리면 404 · 지우기
   assert.equal((await boss('/api/staff/news/' + id, { body: { lead: '문의 010-2222-3333' } })).status, 409);
   assert.equal((await boss('/api/staff/news/' + id + '/unpub', { body: {} })).status, 200);
+  assert.ok((await boss('/api/staff/ads')).json.seo.pings.some(x => /^분양 소식 내림/.test(x.why)));
   assert.equal((await guest('/daelasoo/news/maeip-bojang')).status, 404);
   assert.doesNotMatch((await guest('/daelasoo/sitemap.xml')).text, /maeip-bojang/);
   assert.equal((await boss('/api/staff/news/' + id + '/del', { body: {} })).status, 200);
@@ -101,4 +106,14 @@ test('화면: 대라수 업무 홍보 › 분양 소식 · 단지 화면 칸', (
   assert.match(src, /\['glist', guestOnly \? '현재 매물' : '게스트 매물'\]\]\)\.concat\(guestOnly \? \[\['gnews', '분양 소식'\]\]/, '손님 탭 현재 매물 뒤 (시안 r80)');
   assert.match(src, /<sc-if value="\{\{ isGN \}\}"/);
   assert.match(readFileSync(new URL('../public/daelasoo/staff/nav.js', import.meta.url), 'utf8'), /news\.html/);
+});
+
+test('첫 화면: 제목 따로 · 사이트 이름 (시안 r82)', () => {
+  const root = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'), dls = readFileSync(new URL('../public/daelasoo/index.html', import.meta.url), 'utf8');
+  const t = h => (h.match(/<title>([^<]*)<\/title>/) || [])[1];
+  assert.equal(t(root), '첨단대라수1차 분양전환 · 매입보장 안내 | 직영분양사무실');
+  assert.notEqual(t(root), t(dls), '두 페이지 제목이 같으면 안 됨');
+  const ld = JSON.parse(root.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(ld['@graph'].find(x => x['@type'] === 'WebSite').name, '첨단대라수1차 분양 안내');
+  for (const h of [root, dls]) assert.match(h, /og:site_name" content="첨단대라수1차 분양 안내"/);
 });

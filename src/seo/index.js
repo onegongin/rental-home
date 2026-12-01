@@ -55,9 +55,20 @@ export async function seoApi(req, env, url) {
 export const INDEXNOW = ['https://searchadvisor.naver.com/indexnow', 'https://api.indexnow.org/indexnow'];
 // 바뀐 매물 → 그 매물 주소 + 목록 주소들. 기록은 seo_pings 표 (광고 탭 '검색 노출' 칸)
 export async function seoPing(env, rows, why) {
+  const base = baseOf(env);
+  if (!env.INDEXNOW_KEY || !base) return 0;
+  return pingUrls(env, rows.flatMap(r => [base + '/listings/' + r.id, base + '/listings/' + r.deal]).concat([base + '/listings']), why);
+}
+// 분양 소식 글 공개 · 고침 · 내림 (시안 r82) — 그 글 · 소식 목록 · 사이트맵
+export async function newsPing(env, slugs, why) {
+  const base = baseOf(env);
+  if (!env.INDEXNOW_KEY || !base) return 0;
+  return pingUrls(env, slugs.filter(Boolean).map(x => base + '/news/' + x).concat([base + '/news', base + '/sitemap.xml']), why);
+}
+export async function pingUrls(env, list, why) {
   const key = env.INDEXNOW_KEY, base = baseOf(env);
   if (!key || !base) return 0;
-  const urls = [...new Set(rows.flatMap(r => [base + '/listings/' + r.id, base + '/listings/' + r.deal]).concat([base + '/listings']))];
+  const urls = [...new Set(list)];
   const host = new URL(base).host, payload = JSON.stringify({ host, key, keyLocation: base + '/' + key + '.txt', urlList: urls });
   const job = Promise.all((env.INDEXNOW_API ? [env.INDEXNOW_API] : INDEXNOW).map(async to => {
     let status = 0;

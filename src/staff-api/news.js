@@ -12,7 +12,7 @@ import * as N from '../repo/news.js';
 import { audit } from '../repo/audit.js';
 import { notify } from '../notify/index.js';
 import { MAX_IMG, keyOf } from '../popups/public.js';
-import { baseOf } from '../seo/index.js';
+import { baseOf, newsPing } from '../seo/index.js';
 import SITE from '../../public/daelasoo/data/site.json' with { type: 'json' };
 
 const NAME = (SITE.site || {}).name || '', TEL = [(SITE.office || {}).tel].filter(Boolean);
@@ -57,16 +57,18 @@ export async function staffNews(req, env, url, u) {
     if (bad.length) return J({ ok: false, err: 'privacy', msg: '공개 글에 개인정보가 있습니다: ' + bad.join(', '), bad }, 409);
     await N.setStatus(db, n.id, 'pub');
     await audit(db, Object.assign({ act: '분양 소식 공개', target: n.id, detail: n.title.slice(0, 60) }, who));
+    await newsPing(env, [n.slug], '분양 소식 ' + (n.status === 'pub' ? '고침' : '공개') + ' · ' + n.title.slice(0, 30));   /* 새 글 바로 알림 (시안 r82) */
     if (n.status !== 'pub') await notify(env, { kind: 'news', text: '[분양 소식 공개] ' + n.title + '\n' + baseOf(env, url) + '/news/' + n.slug + '\n— ' + u.name + ' (블로그 · 카페에 공유해 주세요)', actor: u.name, path: 'news.html' });
     return J({ ok: true });
   }
-  if (m[2] === '/unpub') { await N.setStatus(db, n.id, 'draft'); await audit(db, Object.assign({ act: '분양 소식 내림', target: n.id, detail: n.title.slice(0, 60) }, who)); return J({ ok: true }); }
-  if (m[2] === '/del') { await N.hide(db, n.id, u.name); await audit(db, Object.assign({ act: '분양 소식 지움', target: n.id, detail: n.title.slice(0, 60) }, who)); return J({ ok: true }); }
+  if (m[2] === '/unpub') { await N.setStatus(db, n.id, 'draft'); if (n.status === 'pub') await newsPing(env, [n.slug], '분양 소식 내림 · ' + n.title.slice(0, 30)); await audit(db, Object.assign({ act: '분양 소식 내림', target: n.id, detail: n.title.slice(0, 60) }, who)); return J({ ok: true }); }
+  if (m[2] === '/del') { await N.hide(db, n.id, u.name); if (n.status === 'pub') await newsPing(env, [n.slug], '분양 소식 지움 · ' + n.title.slice(0, 30)); await audit(db, Object.assign({ act: '분양 소식 지움', target: n.id, detail: n.title.slice(0, 60) }, who)); return J({ ok: true }); }
 
   const b = await body(req) || {}, x = cleanNews(b, false);
   if (x.err) return J({ ok: false, err: 'input', field: x.err }, 400);
   if (x.slug && x.slug !== n.slug && await N.slugTaken(db, x.slug, n.id)) return J({ ok: false, err: 'slug', msg: '같은 글 주소가 이미 있습니다' }, 409);
   if (n.status === 'pub') { const bad = privacy(textOf(Object.assign({}, n, x)), TEL); if (bad.length) return J({ ok: false, err: 'privacy', msg: '공개 글에 개인정보가 있습니다: ' + bad.join(', '), bad }, 409); }
   await N.edit(db, n.id, x);
+  if (n.status === 'pub') await newsPing(env, [n.slug, x.slug], '분양 소식 고침 · ' + String(x.title || n.title).slice(0, 30));
   return J({ ok: true });
 }
