@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 r82 · 네이버 검색 보강</title>
+<link rel="stylesheet" href="style-tokens.css">
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:22px;margin:0 0 6px}.lead{color:var(--sub);font-size:14px;margin:0 0 18px;line-height:1.6}
+h2{font-size:16px;margin:0 0 10px}
+.box{padding:16px 18px;margin-bottom:16px}
+.note{font-size:13px;color:var(--sub);line-height:1.75}.note b{color:var(--fg)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 8px;margin-bottom:6px}
+.t-now{background:#f0f0f2;color:#6e6e73}.t-new{background:#eaf6ee;color:#157a3f}
+.sr{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;margin-bottom:8px}
+.sr .site{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#1d1d1f;font-weight:700}
+.sr .site i{width:18px;height:18px;border-radius:5px;background:#c8381e;color:#fff;font-style:normal;font-size:9px;display:grid;place-items:center;font-weight:900}
+.sr .site span{color:#8e8e93;font-weight:500}
+.sr .tt{color:#0b3fb8;font-size:16px;font-weight:700;margin:5px 0 3px}
+.sr .ds{font-size:12.5px;color:#424245;line-height:1.55}
+.dup{outline:2px dashed #c8381e;outline-offset:2px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.opts div{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;font-size:13px;line-height:1.6}
+.opts .rc{border-color:#0066cc;background:#f5f9ff;box-shadow:0 0 0 2px #0066cc inset}
+.opts b.t{display:block;font-size:14px;margin-bottom:4px;color:#0b3fb8}
+.rec{display:inline-block;font-size:10.5px;font-weight:800;background:#0066cc;color:#fff;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px}
+.flow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.flow span{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff}
+.flow em{font-style:normal;color:#8e8e93}
+table{border-collapse:collapse;width:100%;font-size:12.5px;background:#fff}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}th{color:#6e6e73;font-weight:700}
+.ok{color:#157a3f;font-weight:800}
+@media (max-width:760px){.cmp,.opts{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>시안 r82 · 네이버 검색 보강 3가지</h1>
+<p class="lead">손님 화면 모양은 바뀌지 않습니다. 검색 결과에 보이는 <b>사이트 이름 · 제목</b>과, 새 글을 네이버에 <b>바로 알리는 기능</b>만 바뀝니다.</p>
+
+<div class="card box"><h2>① 첫 화면 제목 따로 — 지금은 두 페이지 제목이 똑같음</h2>
+<div class="cmp">
+<div><span class="tag t-now">지금</span>
+<div class="sr dup"><div class="site"><i>DS</i>rental-home.kr <span>›</span></div><div class="tt">첨단대라수1차 | 올수리 준신축 | 매입보장 안심단지</div><div class="ds">올수리 준신축 첨단대라수1차 3년 동안 편안하게 사시고…</div></div>
+<div class="sr dup"><div class="site"><i>DS</i>rental-home.kr <span>› daelasoo</span></div><div class="tt">첨단대라수1차 | 올수리 준신축 | 매입보장 안심단지</div><div class="ds">올수리 준신축 첨단대라수1차 3년 동안 편안하게 사시고…</div></div>
+<p class="note">→ 네이버가 같은 페이지로 보고 <b>하나만</b> 보여 주거나 둘 다 낮게 봅니다</p></div>
+<div><span class="tag t-new">바꾼 뒤 (추천안)</span>
+<div class="sr"><div class="site"><i>DS</i>첨단대라수1차 분양 안내 <span>› rental-home.kr</span></div><div class="tt">첨단대라수1차 분양전환 · 매입보장 안내 | 제니스원부동산</div><div class="ds">광주 첨단 300세대 민간임대 분양전환 · 3년 뒤 분양가 매입보장 · 자주 묻는 질문…</div></div>
+<div class="sr"><div class="site"><i>DS</i>첨단대라수1차 분양 안내 <span>› daelasoo</span></div><div class="tt">첨단대라수1차 | 올수리 준신축 | 매입보장 안심단지</div><div class="ds">올수리 준신축 첨단대라수1차 3년 동안 편안하게 사시고…</div></div>
+<p class="note">→ 단지 화면 제목은 <b>그대로</b>. 첫 화면만 "안내 · 질문" 성격으로 바꿔 두 페이지가 같이 뜰 수 있게</p></div>
+</div>
+<p class="note" style="margin:12px 0 6px"><b>첫 화면 제목 고르기</b></p>
+<div class="opts">
+<div class="rc"><b class="t">첨단대라수1차 분양전환 · 매입보장 안내 | 제니스원부동산</b>단지 이름 + 손님이 찾는 말 2개 + 사무소 이름<span class="rec">추천</span></div>
+<div><b class="t">광주 첨단 민간임대 분양전환 아파트 | 첨단대라수1차</b>지역 검색("광주 분양전환")을 노림 — 단지 이름이 뒤로 감</div>
+<div><b class="t">첨단대라수1차 자주 묻는 질문 · 분양 안내 | rental-home</b>첫 화면 질문 칸을 앞에 내세움</div>
+</div>
+</div>
+
+<div class="card box"><h2>② 사이트 이름 표시 — 검색 결과 맨 위 이름</h2>
+<p class="note" style="margin-top:0">지금은 첫 화면에 사이트 이름 정보가 없고, 두 페이지가 서로 다른 이름을 씁니다 (첫 화면 "rental-home · 제니스원부동산" / 단지 화면 "첨단대라수1차"). → <b>하나로 통일</b>하고 첫 화면에 사이트 이름 정보(WebSite)와 사무소 정보(이미 단지 화면에 있는 것과 같음)를 넣습니다.</p>
+<div class="opts">
+<div class="rc"><b class="t">첨단대라수1차 분양 안내</b>단지 이름을 검색하는 손님이 바로 알아봄<span class="rec">추천</span></div>
+<div><b class="t">제니스원부동산</b>사무소 이름 — 다른 단지가 늘어도 그대로 씀</div>
+<div><b class="t">rental-home</b>주소와 같음 — 처음 보는 손님에게는 뜻이 안 와닿음</div>
+</div>
+<p class="note">· 다른 이름(제니스원부동산 · rental-home)은 "다른 이름"으로 함께 적어 둡니다 · 네이버 · 구글이 반영하는 데 몇 주 걸리고, 꼭 그대로 쓴다는 보장은 없습니다</p>
+</div>
+
+<div class="card box"><h2>③ 새 글 바로 알림 (IndexNow) 켜기</h2>
+<div class="flow"><span>분양 소식 글 <b>공개 · 고침 · 내림</b></span><em>→ 그 순간</em><span>네이버 · Bing 에 "이 주소 바뀜" 알림</span><em>→</em><span>보통 며칠 걸리던 수집이 <b>빨라짐</b></span></div>
+<p class="note">· 알리는 주소: 그 글 · 소식 목록 · 사이트맵<br>· 현재 매물도 공개 · 수정 때 같이 알림 (이미 만들어 둔 기능 — 열쇠만 없어서 꺼져 있었음)<br>· 열쇠(INDEXNOW_KEY) = 제가 아무 글자 32자로 만들어 Cloudflare 비밀값으로 넣음. git 에는 안 올림<br>· 알림 기록은 직원 화면 광고 탭 '검색 노출' 칸에서 볼 수 있음 (아래 모양)</p>
+<table><tr><th>시각</th><th>보낸 곳</th><th>이유</th><th>결과</th></tr>
+<tr><td>12-01 14:05</td><td>searchadvisor.naver.com</td><td>분양 소식 공개 · 매입보장 3년…</td><td class="ok">200 받음</td></tr>
+<tr><td>12-01 14:05</td><td>api.indexnow.org</td><td>분양 소식 공개 · 매입보장 3년…</td><td class="ok">200 받음</td></tr></table>
+<p class="note">· 켠 날 한 번, 이미 공개된 글 3편 · 검색용 페이지 12개를 한꺼번에 알림</p>
+</div>
+
+<div class="card box"><h2>정해 주실 것</h2>
+<p class="note" style="margin:0">1. 첫 화면 제목 — <b>"첨단대라수1차 분양전환 · 매입보장 안내 | 제니스원부동산" (추천)</b> / 다른 안 / 직접 문구<br>2. 사이트 이름 — <b>첨단대라수1차 분양 안내 (추천)</b> / 제니스원부동산 / rental-home<br>3. 새 글 바로 알림 — 켜기 (추천) / 나중에<br>"추천안 확정"이라고 하시면 세 가지를 한 번에 넣고 미리보기 → 본 사이트는 따로 말씀 주실 때</p>
+</div>
+</div></body></html>
