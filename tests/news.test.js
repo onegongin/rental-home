@@ -10,6 +10,7 @@ import { cleanNews, cleanBlocks, privacy, checks, isAsset } from '../src/core/ne
 test('규칙: 칸 검사 · 블록 · 개인정보 · 점검', () => {
   assert.equal(cleanNews({ cat: 'hedge', title: 'a', slug: 'Bad Slug' }, true).err, 'slug');
   assert.equal(cleanNews({ cat: 'x', title: 'a', slug: 'ok' }, true).err, 'cat');
+  assert.equal(cleanNews({ cat: 'benefit', title: 'a', slug: 'ok' }, true).err, undefined, '혜택 분류 (2026-12-02)');
   assert.equal(cleanNews({ cat: 'hedge', title: '', slug: 'ok' }, true).err, 'title');
   assert.deepEqual(cleanBlocks([{ t: 'img', src: '../../etc/passwd' }, { t: 'img', src: 'assets/dls/sky1.jpg', cap: '전경' }, { t: 'h', x: ' 소제목 ' }, { t: 'script', x: 'x' }, { t: 'links', items: ['plan', 'evil'] }]),
     [{ t: 'img', src: 'assets/dls/sky1.jpg', cap: '전경' }, { t: 'h', x: '소제목' }, { t: 'links', items: ['plan'] }]);
@@ -76,6 +77,7 @@ test('API · 검색용 페이지: 쓰기 · 공개 · 목록 · 사이트맵 · 
   const ls = await guest('/daelasoo/news?c=hedge');
   assert.equal(ls.status, 200); assert.match(ls.text, /href="\/daelasoo\/news\/maeip-bojang"/);
   assert.doesNotMatch((await guest('/daelasoo/news?c=loc')).text, /maeip-bojang/);
+  assert.match(ls.text, /href="\/daelasoo\/news\?c=benefit"[^>]*>혜택</, '혜택 탭 = 매입보장 다음');
   assert.match((await guest('/daelasoo/sitemap.xml')).text, /\/news\/maeip-bojang<\/loc>/);
   assert.match((await guest('/daelasoo/rss.xml')).text, /<title>첨단대라수1차 매입보장 — 3년 뒤 분양가에<\/title>/);
   // 새 글 바로 알림 (시안 r82): 공개 순간 그 글 · 목록 · 사이트맵 (테스트 주소라 연결 실패 = 0)

@@ -2,7 +2,7 @@
 //   글 = 분류 · 제목 · '한 줄로 먼저'(검색 설명 겸 첫 문단) · 본문 블록 · 해시태그 · 글 주소(slug) · 임시 저장 / 공개
 //   본문 블록: h(소제목) · p(글) · img(사진: 올린 파일 id 또는 단지 사진 assets/…) · table(줄마다 '칸 | 칸', 첫 줄 = 머리) · links(페이지 링크)
 //   쓰기 = 대표 · 관리자만 · 공개 글에 전화번호 · 호수가 있으면 막음 (개인정보) · 점검 항목은 권장(막지 않음)
-export const CATS = [['conv', '분양전환'], ['hedge', '매입보장'], ['plan', '평면 · 세대'], ['loc', '입지'], ['notice', '일정 · 공지']];
+export const CATS = [['conv', '분양전환'], ['hedge', '매입보장'], ['benefit', '혜택'], ['plan', '평면 · 세대'], ['loc', '입지'], ['notice', '일정 · 공지']];
 export const CAT = Object.fromEntries(CATS);
 export const LINKS = { plan: ['/plan', '평면 안내', '타입별 평면 · 면적'], location: ['/location', '입지환경', '교통 · 생활권'], dongho: ['/dongho', '단지 개요', '단지배치 · 동호배치'], listings: ['/listings', '현재 매물', '공개 매물 보기'], news: ['/news', '분양 소식', '다른 글 보기'] };
 export const MAX_BLOCKS = 60;
