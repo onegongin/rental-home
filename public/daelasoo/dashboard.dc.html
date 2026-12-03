@@ -171,6 +171,12 @@ html:root [data-m=ccond]{grid-template-columns:repeat(2,minmax(0,1fr))!important
 [data-m=tb2line]:first-child [data-m=tb2it][data-first="1"]{flex-basis:100%}
 [data-m=tb2chip]{min-width:34px!important;padding:3px 6px!important}
 }
+/* 태블릿 · 창 줄인 PC(561~1099px, 2026-12-03 대표 요청): 직원 상단 보드도 휴대폰처럼 한 줄 + 좌우 밀기 (APT 보드는 아래 한 줄) */
+@media (min-width:561px) and (max-width:1099px){
+html:root [data-m=hd2]:has([data-m=kpis]>button:nth-child(2))>[data-m=kpis]{display:flex!important;flex:1 1 100%;min-width:0;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding-bottom:4px;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+html:root [data-m=hd2]:has([data-m=kpis]>button:nth-child(2))>[data-m=kpis]>button{flex:0 0 auto!important;min-width:128px!important;width:auto!important;scroll-snap-align:start}
+html:root [data-m=hd2]:has([data-m=kpis]>button:nth-child(2))>[data-m=tb2]{flex:1 1 100%!important}
+}
 @media (max-width:1099px){
 [data-m=nthd]{padding:12px 10px!important;gap:6px!important}
 [data-m=nthd]>div:first-child{flex:1 1 auto;min-width:0;overflow:hidden}
