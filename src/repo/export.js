@@ -23,8 +23,9 @@ export const units = db => all(db, `SELECT u.id, u.dong, u.ho, u.floor, u.type, 
   FROM units u LEFT JOIN unit_owners o ON o.unit_id = u.id AND o.is_current = 1 AND o.deleted_at IS NULL LEFT JOIN persons p ON p.id = o.person_id
   WHERE u.deleted_at IS NULL ORDER BY u.dong, u.ho`);
 
-// 지금 임대차 (이사 나간 지난 계약은 includePast 일 때만)
-export const tenancies = (db, includePast) => all(db, `SELECT t.*, u.dong, u.ho, u.type, p.name, p.phone FROM tenancies t JOIN units u ON u.id = t.unit_id LEFT JOIN persons p ON p.id = t.person_id
+// 지금 임대차 (이사 나간 지난 계약은 includePast 일 때만) · cond = 계약자DB 계약조건, conv = 전환상태 (2026-12-04 전세연장 내보내기)
+export const tenancies = (db, includePast) => all(db, `SELECT t.*, u.dong, u.ho, u.type, p.name, p.phone, p.carrier, CASE WHEN json_valid(u.data) THEN json_extract(u.data, '$.cond') END AS cond, c.status AS conv
+  FROM tenancies t JOIN units u ON u.id = t.unit_id LEFT JOIN persons p ON p.id = t.person_id LEFT JOIN unit_conv c ON c.unit_id = u.id
   WHERE t.deleted_at IS NULL` + (includePast ? '' : ' AND t.is_current = 1') + ' ORDER BY t.end_date, u.dong, u.ho');
 
 export const listings = db => all(db, `SELECT l.*, u.dong, u.ho, u.type FROM listings l JOIN units u ON u.id = l.unit_id WHERE l.deleted_at IS NULL ORDER BY l.created_at DESC`);

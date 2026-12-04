@@ -6,7 +6,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createTestHarness } from './harness.js';
 import { lock, unpack, gzip, MAGIC } from '../src/backup/pack.js';
-import { cleanReq, maskPh } from '../src/export/sheets.js';
+import { cleanReq, maskPh, SETS } from '../src/export/sheets.js';
 
 const KEY = 'test-office-code';
 let mf;
@@ -85,7 +85,7 @@ test('내보내기: 대표 · 관리자만 (권한자 · 직원은 안 됨)', as
   }
   const m = await mgr('/api/admin/export');
   assert.equal(m.status, 200);
-  assert.deepEqual(m.json.sets.map(s => s.key), ['customers', 'consults', 'listings', 'units', 'tenancies', 'leads']);
+  assert.deepEqual(m.json.sets.map(s => s.key), ['customers', 'consults', 'listings', 'units', 'tenancies', 'jeonse', 'leads']);
   assert.equal(m.json.left, 10);
 });
 
@@ -200,4 +200,21 @@ test('권한표(perms)는 대표만 바꿈 (관리자가 보낸 값은 거절)',
   assert.deepEqual(r.json.rejected, ['cfg|perms']);
   assert.deepEqual((await pushRow(mgr, 'cfg', 'restoreAt', 1)).json.rejected, ['cfg|restoreAt']);
   assert.deepEqual((await pushRow(boss, 'cfg', 'perms', { excel: { 관리자: true, 직원: false, 열람: false } })).json.rejected, []);
+});
+
+test('내보내기: 전세연장 임차인 = 계약조건 전세연장 (빈칸이면 전환상태 전세연장, \'-\' 는 뺌) · 동 · 호 순', async () => {
+  const T = [
+    { dong: 104, ho: 701, type: '59A', name: '가', phone: '010-1111-2222', carrier: 'SKT', deposit: 18620, end_date: '2027-03-01', cond: '전세연장', conv: null },
+    { dong: 101, ho: 1201, type: '80A', name: '나', phone: '010-3333-4444', deposit: 22330, end_date: '2027-01-01', cond: null, conv: '전세연장' },
+    { dong: 102, ho: 501, type: '80B', name: '다', phone: '010-5555-6666', cond: '-', conv: '전세연장' },
+    { dong: 103, ho: 901, type: '59B', name: '라', phone: '010-7777-8888', cond: '10.16 혜택가', conv: '전세연장' },
+    { dong: 101, ho: 401, type: '80A', name: '마', phone: '010-9999-0000', cond: null, conv: '퇴거확정' }
+  ];
+  const db = { prepare: () => ({ bind: () => ({ all: async () => ({ results: T }) }) }) };
+  const rs = await SETS.jeonse.rows(db, {});
+  assert.deepEqual(rs.map(r => r.dong + '-' + r.ho), ['101-1201', '104-701']);
+  assert.equal(rs[1].name, '가'); assert.equal(rs[1].phone, '010-1111-2222'); assert.equal(rs[1].cond, '전세연장');
+  assert.deepEqual((await SETS.jeonse.rows(db, { dong: 104 })).map(r => r.ho), [701]);
+  assert.deepEqual((await SETS.tenancies.rows(db, {})).map(r => r.cond), ['전세연장', '전세연장', '', '10.16 혜택가', '']);
+  assert.deepEqual(cleanReq({ sets: ['jeonse'] }).cols.jeonse.map(c => c.label).slice(0, 6), ['동', '호', '타입', '계약조건', '임차인 성명', '임차인 연락처']);
 });

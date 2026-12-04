@@ -15,6 +15,8 @@ const digits = p => String(p || '').replace(/\D/g, '');
 export const maskPh = p => { const d = digits(p); return d.length >= 9 ? d.slice(0, 3) + '-****-' + d.slice(-4) : (p ? '****' : ''); };
 const cardDeals = c => [...Object.keys((c.trades && typeof c.trades === 'object') ? c.trades : {}).filter(k => c.trades[k]), ...(Array.isArray(c.wants) ? c.wants : [])];
 const inRange = (d, f) => (!f.from || d >= f.from) && (!f.to || d <= f.to);
+// 계약조건 = 계약자DB 값('-' = 일부러 비움), 비어 있고 전환상태 '전세연장'이면 전세연장 (화면 condOf 와 같음)
+const condOf = t => t.cond === '-' ? '' : (t.cond || (t.conv === '전세연장' ? '전세연장' : ''));
 const C = (k, label, base, o) => Object.assign({ k, label, base: !!base }, o);
 
 export const SETS = {
@@ -70,12 +72,21 @@ export const SETS = {
   },
   tenancies: {
     label: '임대차 · 만기', note: '지금 살고 있는 계약 (만기 빠른 순)',
-    cols: [C('dong', '동', 1), C('ho', '호', 1), C('type', '타입'), C('kind', '유형', 1), C('name', '임차인', 1, { nm: 1 }), C('phone', '임차인 연락처', 1, { ph: 1 }), C('deposit', '보증금(만원)', 1), C('rent', '월세(만원)', 1), C('contract', '계약일'), C('moveIn', '입주일'), C('end', '만기일', 1), C('left', '남은 일수', 1), C('renewal', '갱신청구권'), C('party', '계약주체'), C('memo', '메모')],
+    cols: [C('dong', '동', 1), C('ho', '호', 1), C('type', '타입'), C('kind', '유형', 1), C('name', '임차인', 1, { nm: 1 }), C('phone', '임차인 연락처', 1, { ph: 1 }), C('deposit', '보증금(만원)', 1), C('rent', '월세(만원)', 1), C('contract', '계약일'), C('moveIn', '입주일'), C('end', '만기일', 1), C('left', '남은 일수', 1), C('renewal', '갱신청구권'), C('party', '계약주체'), C('memo', '메모'), C('cond', '계약조건')],
     async rows(db, f) {
       const today = ymd(Date.now()), dd = e => e ? Math.round((Date.parse(e) - Date.parse(today)) / 86400e3) : '';
       return (await X.tenancies(db, false)).filter(t => (!f.dong || t.dong === f.dong) && (!f.from || (t.end_date || '') >= f.from) && (!f.to || (t.end_date || '') <= f.to))
         .map(t => ({ dong: t.dong, ho: t.ho, type: t.type, kind: t.kind || '', name: t.name || '', phone: t.phone || '', deposit: t.deposit ?? '', rent: t.rent ?? '', contract: t.contract_date || '', moveIn: t.move_in || '', end: t.end_date || '', left: dd(t.end_date),
-          renewal: t.renewal_right || '', party: t.party_name || t.party || '', memo: t.memo || '' }));
+          renewal: t.renewal_right || '', party: t.party_name || t.party || '', memo: t.memo || '', cond: condOf(t) }));
+    }
+  },
+  jeonse: {
+    label: '전세연장 임차인', note: '계약자DB 계약조건 전세연장 세대의 지금 임차인 (동 · 호 순)',
+    cols: [C('dong', '동', 1), C('ho', '호', 1), C('type', '타입', 1), C('cond', '계약조건', 1), C('name', '임차인 성명', 1, { nm: 1 }), C('phone', '임차인 연락처', 1, { ph: 1 }), C('carrier', '통신사'), C('deposit', '보증금(만원)', 1), C('contract', '계약일'), C('moveIn', '입주일'), C('end', '만기일', 1), C('memo', '메모')],
+    async rows(db, f) {
+      return (await X.tenancies(db, false)).filter(t => condOf(t) === '전세연장' && (!f.dong || t.dong === f.dong))
+        .sort((a, b) => a.dong - b.dong || a.ho - b.ho)
+        .map(t => ({ dong: t.dong, ho: t.ho, type: t.type, cond: '전세연장', name: t.name || '', phone: t.phone || '', carrier: t.carrier || '', deposit: t.deposit ?? '', contract: t.contract_date || '', moveIn: t.move_in || '', end: t.end_date || '', memo: t.memo || '' }));
     }
   },
   leads: {
