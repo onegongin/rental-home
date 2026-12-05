@@ -23,6 +23,16 @@ html:root [data-m=setnav]>button:nth-child(1){order:1!important}html:root [data-
 html:root [data-sec=ntf]{grid-column:1 / -1!important;order:9}
 @media (max-width:560px){html:root [data-m=ntfrow]{grid-template-columns:70px minmax(0,1fr) auto!important}html:root [data-m=ntfrow]>span:nth-child(2){display:none}}
 @media (max-width:560px){html:root [data-m=pbl]{grid-template-columns:44px minmax(0,1fr)!important}html:root [data-m=pba]{grid-column:2;text-align:left!important}}@media (max-width:560px){html:root [data-m=xbgrid]{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media (max-width:380px){html:root [data-m=cxrow]{grid-template-columns:minmax(0,1fr)!important}}@media (max-width:760px){html:root [data-m=vsrow],html:root [data-m=vsurow]{grid-template-columns:1fr 1fr!important}}@media (max-width:560px){html:root [data-m=grpmenu]{position:fixed!important;left:16px!important;right:16px!important;top:110px!important;width:auto!important;max-height:calc(100vh - 130px);overflow-y:auto}}
+/* 기간 한정 혜택 띠 (시안 r84 A안 확정 2026-12-05) — 메인 사진 바로 아래 · site.json content.promo · until 지나면 숨김. 글은 span (화면 공통 b 규칙 피함) */
+.pmb{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;background:#fff;border:1.5px solid #f3c7bd;border-radius:16px;padding:12px 16px;color:#1d1d1f}
+.pmb-ic{flex:none;width:44px;height:44px;border-radius:50%;background:#fdecea;display:grid;place-items:center;font-size:22px}
+.pmb-tx{flex:1 1 300px;min-width:0}.pmb-tg{display:inline-block;font-size:11.5px;font-weight:800;color:#fff;background:#c8381e;border-radius:6px;padding:2px 8px;margin-right:6px;vertical-align:2px}
+.pmb-t{font-size:16.5px;font-weight:900;letter-spacing:-.02em}.pmb-t em{font-style:normal;color:#c8381e}
+.pmb-d{margin:3px 0 0;font-size:13px;color:#3a3a3c;line-height:1.55}.pmb-d .mo{display:none}
+.pmb-dd{flex:none;text-align:center;padding:0 14px;border-left:1px solid #f3dcd6;border-right:1px solid #f3dcd6}.pmb-dd small{display:block;font-size:11px;font-weight:700;color:#6e6e73}.pmb-dd span{font-size:15px;font-weight:900;color:#c8381e}
+.pmb-bt{display:flex;gap:6px;flex:none}.pmb-bt button,.pmb-bt a{border:0;cursor:pointer;font:inherit;font-weight:800;font-size:13.5px;border-radius:9999px;padding:10px 16px;white-space:nowrap;text-decoration:none!important;display:inline-flex;align-items:center;justify-content:center}
+.pmb-bt button{background:#c8381e;color:#fff}.pmb-bt a{background:#fff;color:#c8381e!important;border:1.5px solid #f3c7bd;padding:8.5px 14px}
+@media (max-width:560px){.pmb{padding:12px}.pmb-d .pc{display:none}.pmb-d .mo{display:inline}.pmb-dd{border:0;padding:0;text-align:left;display:flex;gap:6px;align-items:baseline}.pmb-bt{width:100%}.pmb-bt>*{flex:1}}
 /* 헷지했지 혜택 보드 (시안 r15-hedge-soft 확정 2026-11-14) — 바탕 = 곰 그림 바탕색 연보라, 강조 = 사이트 빨강 */
 .hgb{background:#f6f6fe;border:1px solid #e6e3fb;border-radius:14px;padding:clamp(18px,2.4vw,32px);display:grid;grid-template-columns:minmax(0,1fr) 190px minmax(0,1.3fr) 180px;gap:clamp(14px,2vw,28px);align-items:center;color:#1d1d1f}
 .hgb-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.hgb-tag{font-size:12.5px;font-weight:800;border-radius:9999px;padding:5px 12px;background:#fff;color:#6b5ce7;border:1px solid #e6e3fb}.hgb-tag.r{background:#c8381e;color:#fff;border-color:#c8381e}
@@ -2983,6 +2993,14 @@ div:has(>ul[data-hl=RESORT])>div button,div:has(>ul[data-hl=PREMIUM])>div button
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><sc-for list="{{ si.heroDots }}" as="d"><button onClick="{{ d.go }}" aria-label="{{ d.label }}" style="width:{{ d.w }};height:10px;border-radius:9999px;border:none;padding:0;background:{{ d.bg }};cursor:pointer;transition:width .3s"></button></sc-for></div>
     </div>
   </div>
+  <!-- 기간 한정 혜택 띠 (시안 r84 A안 확정 2026-12-05) — site.json content.promo · until 지나면 숨김 -->
+  <sc-if value="{{ si.hasPromo }}"><div class="pmb">
+    <span class="pmb-ic">{{ si.pm.icon }}</span>
+    <div class="pmb-tx"><span class="pmb-tg">{{ si.pm.tag }}</span><span class="pmb-t">{{ si.pm.t1 }}<em>{{ si.pm.tEm }}</em></span>
+      <p class="pmb-d"><span class="pc">{{ si.pm.desc }}</span><span class="mo">{{ si.pm.descM }}</span></p></div>
+    <div class="pmb-dd"><small>{{ si.pm.ddL }}</small><span>{{ si.pm.dd }}</span></div>
+    <div class="pmb-bt"><button type="button" onClick="{{ si.pm.visit }}">방문예약</button><sc-if value="{{ si.pm.hasNews }}"><a href="{{ si.pm.news }}">자세히 보기</a></sc-if></div>
+  </div></sc-if>
   <sc-if value="{{ si.hasBiz }}">
   <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:stretch">
     <sc-if value="{{ si.hasGal }}"><div class="bzg"><sc-if value="{{ si.bzSlide }}"><div class="bzg-ph bzg-main" data-m="bzslide" style="cursor:default"><div style="display:flex;height:100%;transition:transform .45s ease;transform:{{ si.bzTx }}"><sc-for list="{{ si.bzSlides }}" as="s"><img loading="lazy" src="{{ s.src }}" alt="{{ s.alt }}" draggable="false" style="flex:0 0 100%;min-width:100%"></sc-for></div><button type="button" class="hero-nv" onClick="{{ si.bzPrev }}" aria-label="이전 사진" style="left:12px;opacity:1">‹</button><button type="button" class="hero-nv" onClick="{{ si.bzNext }}" aria-label="다음 사진" style="right:12px;opacity:1">›</button><span class="bzg-cap">{{ si.bzCap }}</span><button type="button" class="bzg-cap" onClick="{{ si.bzZoom }}" style="left:auto;right:10px;border:none;cursor:zoom-in;font-family:inherit">크게 보기 ↗</button><div style="position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:6px;pointer-events:none"><sc-for list="{{ si.bzDots }}" as="d"><button type="button" onClick="{{ d.go }}" aria-label="{{ d.label }}" style="pointer-events:auto;width:{{ d.w }};height:8px;border-radius:9999px;border:none;padding:0;background:{{ d.bg }};cursor:pointer;transition:width .3s"></button></sc-for></div></div></sc-if><sc-for list="{{ si.gal }}" as="g"><button class="{{ g.cls }}" onClick="{{ g.zoom }}" title="크게 보기" aria-label="{{ g.cap }} 크게 보기"><img loading="lazy" src="{{ g.src }}" alt="{{ g.alt }}"><span class="bzg-cap">{{ g.cap }}</span><sc-if value="{{ g.isMain }}"><span class="bzg-cap" style="left:auto;right:10px">크게 보기 ↗</span></sc-if></button></sc-for></div></sc-if>
@@ -5678,6 +5696,10 @@ class Component extends DCLogic {
       heroMulti: HI.length > 1, heroBar: ((S.siHeroN || 0) % 2 ? 'heroBarB' : 'heroBarA') + ' 5s linear forwards', heroPrev: () => this.heroGo(hi - 1), heroNext: () => this.heroGo(hi + 1),
       /* 헷지했지 혜택 보드 (site.json content.hedge, 시안 r15-hedge-soft 확정 2026-11-14) */
       ...this.newsVals(),   /* 분양 소식 칸 (시안 r79) */
+      /* 기간 한정 혜택 띠 (시안 r84 A안 확정 2026-12-05): until(한국 날짜) 지나면 숨김 · [방문예약] = 방문예약 창 + 관심 칸 */
+      ...(M => ({ hasPromo: !!(M.tEm || M.t1) && !(M.until && new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) > M.until),
+        pm: { icon: M.icon || '🎁', tag: M.tag || '', t1: M.t1 || '', tEm: M.tEm || '', desc: M.desc || '', descM: M.descM || M.desc || '', ddL: M.ddL || '', dd: M.dd || '', hasNews: !!M.news, news: M.news ? 'news/' + M.news : '#',
+          visit: () => this.setState({ gRegOpen: true, gReg: Object.assign(this.gBlank(D.generic ? 'client' : 'buyer', ''), { kind: D.generic ? 'client' : 'buyer', visit: true, err: '', interest: M.interest || '' }) }) } }))(C.promo || {}),
       ...(H => ({ hasHedge: !!H.hl1, hg: { tag1: H.tag1 || '', tag2: H.tag2 || '', hl1: H.hl1 || '', hl2: H.hl2 || '', sub0: H.sub0 || '', subU: H.subU || '', desc1: H.desc1 || '', desc2: H.desc2 || '', link: H.link || '#',
         bear: P(H.bear), qr: P(H.qr), giftT: H.giftT || '', giftS: H.giftS || '', fine: H.fine || '', reg: () => this.setState({ gRegOpen: true, gReg: Object.assign(this.gBlank('client', ''), { interest: '헷지했지 매입보장 혜택 상담' }) }),
         steps: (H.steps || []).map((s, i) => ({ n: String(i + 1), t: s[0], s: s[1] })), why: (H.why || []).map(w => ({ t: w[0], s: w[1] })),
