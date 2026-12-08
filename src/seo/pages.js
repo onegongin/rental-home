@@ -49,7 +49,7 @@ export function page({ base, path, title, desc, img, body, json }) {
     body + footer() + '</div>' + leadPop() + '</body></html>';
 }
 // 사무소 필수 표시 (부록 A ①) — 모든 페이지 아래
-const footer = () => '<footer><b>' + esc(O.name) + '</b> · 대표 공인중개사 ' + esc(O.ceo) + ' · 중개사무소 등록번호 ' + esc(O.regNo) + '<br>' + esc(O.address) + ' · 대표번호 <a href="tel:' + esc(O.tel) + '">' + esc(O.tel) + '</a>' + (O.blog ? ' · <a href="' + esc(O.blog) + '">블로그</a>' : '') + '</footer>';
+const footer = () => '<footer><b>' + esc(O.name) + '</b> · 대표 공인중개사 ' + esc(O.ceo) + ' · 중개사무소 등록번호 ' + esc(O.regNo) + '<br>' + esc(O.address) + ' · 대표번호 <a href="tel:' + esc(O.tel) + '">' + esc(O.tel) + '</a>' + (O.blog ? ' · <a href="' + esc(O.blog) + '">블로그</a>' : '') + ' · <a href="/privacy"><b>개인정보처리방침</b></a></footer>';
 export const crumbs = (base, list) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: base + path })) });
 
 // 옵션 한 줄 (공개 사본 opts = { exp, items }) — '확장 + 시스템에어컨 · 빌트인 냉장고'

@@ -12,8 +12,7 @@ const TEL = O.tel || '';
 // 개인정보 안내 — 단지 화면 창(dashboard.dc.html '개인정보 수집 및 이용 동의' 팝업)과 같은 글. 고칠 땐 두 곳 같이
 const PRIV = [
   ['[필수] 개인정보 수집 및 이용 동의', ['수집 목적: 분양 문의·상담 처리, 방문 예약 확인 및 맞춤 상담 안내', '수집 항목: 성명, 휴대전화번호, 생년월일(선택), 희망 평형/타입, 매매의향', '보유 및 이용 기간: 상담 완료 및 해당 사업지 분양/계약 종료 시까지 (또는 동의 철회 시 즉시 파기)', '동의 거부 권리 및 불이익: 귀하는 개인정보 수집 및 이용 동의를 거부할 권리가 있습니다. 단, 필수 항목 동의 거부 시 분양 상담 및 방문 안내 서비스 이용이 제한됩니다.']],
-  ['[선택] 마케팅 활용 및 광고성 정보 수신 동의', ['수집 목적: 신규 분양 정보 안내, 관심 지역 맞춤형 부동산 매물 추천, 프로모션/이벤트 안내, MGM 등록 및 관련 혜택 제공', '수집 항목: 성명, 휴대전화번호, 생년월일(선택), 거주 지역(시/구 단위)', '보유 및 이용 기간: 동의일로부터 2년 또는 동의 철회 시까지', '동의 거부 권리 및 불이익: 선택 항목 동의를 거부하시더라도 기본 분양 상담 및 안내 서비스는 정상적으로 이용 가능합니다.']],
-  ['[선택] 개인정보 제3자 제공 동의', ['제공받는 자: 부동산광고, 그외 분양현장의 분양대행사', '제공받는 자의 이용 목적: 분양 사업지 현장 방문 예약 접수, 계약 관련 안내, 공식 이벤트 참여 확인 및 MGM 등록', '제공하는 항목: 성명, 휴대전화번호, 생년월일(MGM등록 및 이벤트 참여시 작성)', '제공받는 자의 보유 및 이용 기간: 해당 분양 프로젝트 종료 시 또는 제공 동의 철회 시까지', '동의 거부 권리 및 불이익: 제3자 제공 동의를 거부하실 수 있으며, 미동의 시에도 기본 상담은 가능하나 대행사를 통한 현장 공식 이벤트 참여나 프로모션 대상에서 제외될 수 있습니다.']]
+  ['[선택] 마케팅 활용 및 광고성 정보 수신 동의', ['수집 목적: 신규 분양 정보 안내, 관심 지역 맞춤형 부동산 매물 추천, 프로모션/이벤트 안내, MGM 등록 및 관련 혜택 제공', '수집 항목: 성명, 휴대전화번호, 생년월일(선택), 거주 지역(시/구 단위)', '보유 및 이용 기간: 동의일로부터 2년 또는 동의 철회 시까지', '동의 거부 권리 및 불이익: 선택 항목 동의를 거부하시더라도 기본 분양 상담 및 안내 서비스는 정상적으로 이용 가능합니다.']]
 ];
 const privHtml = PRIV.map(([h, L], i) => '<b>' + (i + 1) + '. ' + e(h) + '</b><ul>' + L.map(x => '<li>' + e(x) + '</li>').join('') + '</ul>').join('') +
   '<b>■ 개인정보 보호책임자</b><ul><li>' + e(O.name || '') + (O.ceo ? ' ' + e(O.ceo) : '') + '</li><li>연락처: ' + e(TEL) + '</li></ul>';
@@ -49,7 +48,6 @@ const HTML = '<div class="lp-dim" id="lp" hidden><div class="lp" role="dialog" a
   '<div class="lp-ag"><label class="all"><input type="checkbox" data-all> 전체 동의</label>' +
   '<label><input type="checkbox" name="req"> <span><em>[필수]</em> 개인정보 수집 및 이용 동의</span></label>' +
   '<label><input type="checkbox" name="mkt"> [선택] 마케팅 활용 및 광고성 정보 수신 동의</label>' +
-  '<label><input type="checkbox" name="third"> [선택] 개인정보 제3자 제공 동의</label>' +
   '<details><summary>내용 보기</summary>' + privHtml + '</details>' +
   '<small>* 미동의 시 방문예약, 혜택 및 현장 이벤트 사은품 지급 대상에서 제외될 수 있습니다</small></div>' +
   '<div class="lp-err" id="lp-e" hidden></div><button class="lp-go" id="lp-go">등록하기</button></form>' +
@@ -65,7 +63,7 @@ f.vDate.min=ymd(new Date());
 fetch('/api/public/complexes').then(function(r){return r.json()}).then(function(j){if(!j||!j.ok||!j.list||!j.list.length)return;var c=f.complex;c.innerHTML='';j.list.forEach(function(n){var o=new Option(n,n,n===j.def,n===j.def);c.add(o)})}).catch(function(){});
 function tel(v){var d=v.replace(/\\D/g,'').slice(0,11);return d.length<4?d:d.length<8?d.slice(0,3)+'-'+d.slice(3):d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4)}
 f.phone.addEventListener('input',function(){f.phone.value=tel(f.phone.value)});
-var boxes=[f.req,f.mkt,f.third],all=f.querySelector('[data-all]');
+var boxes=[f.req,f.mkt],all=f.querySelector('[data-all]');
 all.addEventListener('change',function(){boxes.forEach(function(b){b.checked=all.checked})});
 boxes.forEach(function(b){b.addEventListener('change',function(){all.checked=boxes.every(function(x){return x.checked})})});
 function bad(t){er.textContent=t;er.hidden=false;go.disabled=false;go.textContent='등록하기'}
@@ -84,7 +82,7 @@ f.addEventListener('submit',function(ev){ev.preventDefault();er.hidden=true;
  if(!f.req.checked)return bad('[필수] 개인정보 수집 및 이용에 동의해 주세요');
  var n=new Date(),at=ymd(n)+' '+p2(n.getHours())+':'+p2(n.getMinutes()),v=visit?f.vDate.value+' '+f.vTime.value:'',t=f.text.value.trim();
  var card={id:'g'+Date.now(),kind:'client',at:at,interest:f.interest.value.trim(),complex:f.complex.value,name:name,phone:ph,birth:'',text:(visit?'[방문상담 예약] '+v+(t?'\\n':''):'')+t,visit:v||undefined,
-  consent:{req:true,mkt:f.mkt.checked,third:f.third.checked,at:at}};
+  consent:{req:true,mkt:f.mkt.checked,third:false,at:at}};
  go.disabled=true;go.textContent='보내는 중…';
  (window.hwipTs?window.hwipTs():Promise.resolve('')).then(function(ts){return fetch('/api/public/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({card:card,ts:ts})})})
  .then(function(r){return r.json()}).then(function(j){if(!j.ok)return bad(j.err==='rate'?'접수가 너무 많습니다. 잠시 후 다시 시도하시거나 ${TEL}으로 전화 주세요':j.err==='robot'?'자동 등록 방지 확인에 실패했습니다. 새로고침 후 다시 시도해 주세요':'입력 내용을 확인해 주세요');

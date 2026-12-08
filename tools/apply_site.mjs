@@ -127,7 +127,7 @@ function info(D) {
       '<span class="d">대표전화 <a href="tel:' + tel(O.tel) + '">' + esc(O.tel) + '</a></span>' +
       (O.mobile ? '<span class="d"><a href="tel:' + tel(O.mobile) + '">' + esc(O.mobile) + '</a></span>' : '') + '<i class="m"></i>' +
       (O.blog ? '<span class="d"><a href="' + esc(O.blog) + '" target="_blank" rel="noopener">네이버블로그</a></span>' : '') +
-      (O.place ? '<span class="d"><a href="' + esc(O.place) + '" target="_blank" rel="noopener">네이버 플레이스</a></span>' : '') + '</div>',
+      (O.place ? '<span class="d"><a href="' + esc(O.place) + '" target="_blank" rel="noopener">네이버 플레이스</a></span>' : '') + '<span class="d"><a href="privacy"><strong>개인정보처리방침</strong></a></span></div>',
     '    </section>'
   ].join('\n') + '\n';
 }
