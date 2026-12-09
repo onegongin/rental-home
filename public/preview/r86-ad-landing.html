@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 r86 · 광고 손님 첫 화면 다듬기</title>
+<link rel="stylesheet" href="style-tokens.css">
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:22px;margin:0 0 6px}.lead{color:var(--sub);font-size:14px;margin:0 0 18px;line-height:1.7}
+h2{font-size:18px;margin:40px 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h2 .n{width:26px;height:26px;border-radius:50%;background:#c8381e;color:#fff;font-size:14px;display:grid;place-items:center;flex:none}
+.desc{font-size:13.5px;color:var(--sub);line-height:1.75;margin:4px 0 14px}
+.desc b{color:var(--fg)}
+.rec{font-size:11px;font-weight:800;background:#0066cc;color:#fff;border-radius:6px;padding:2px 7px}
+.sum{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:13.5px}
+.sum th,.sum td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.55}
+.sum th{background:#fafafc;font-size:12px;color:var(--sub)}
+.sum td:first-child{font-weight:800;white-space:nowrap}
+.pair{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;align-items:center}
+.lab{font-size:13px;font-weight:800;border-radius:9999px;padding:4px 12px}
+.lab.b{background:#ececf0;color:#6e6e73}.lab.a{background:#e8f5ec;color:#157a3f}
+.note{font-size:12.5px;color:var(--sub);max-width:300px;line-height:1.6;text-align:center}
+
+/* ── 휴대폰 틀 (390 × 844 를 0.78배) ── */
+.ph{width:304px;height:658px;border-radius:34px;border:9px solid #1d1d1f;background:#fff;overflow:hidden;position:relative;flex:none}
+.ph .in{width:390px;height:844px;transform:scale(.7795);transform-origin:0 0;position:absolute;left:0;top:0;overflow:hidden;background:#fff}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 6px}
+.lg{font-size:11px;font-weight:700;color:#8a1c2b;line-height:1.1}.lg i{display:block;font-family:serif;font-size:22px;font-style:italic;color:#c8381e}
+.tel{border:1.5px solid #d2d2d7;border-radius:9999px;padding:7px 14px;font-size:12px;color:#6e6e73}.tel b{color:#0b3f8f;font-size:17px;margin-left:6px}
+.tabs{display:flex;gap:8px;padding:6px 12px;white-space:nowrap;overflow:hidden;font-size:14px;font-weight:700}
+.tabs span{padding:8px 12px}.tabs .on{background:#c8381e;color:#fff;border-radius:9999px}
+.st{display:flex;gap:8px;padding:8px 12px}
+.st .a{flex:0 0 66px;border-radius:14px;background:#f5f5f7;padding:8px;text-align:center;font-size:11px;color:#6e6e73}.st .a b{display:block;font-size:22px;color:#1d1d1f}
+.st .b{flex:1;border-radius:14px;background:#f5f5f7;padding:8px 10px;font-size:12px;color:#6e6e73;line-height:1.9}
+.chip{display:inline-block;border-radius:9999px;padding:0 7px;font-size:11px;font-weight:700;color:#1d1d1f;margin-left:3px}
+.bt2{display:flex;gap:8px;padding:6px 12px 12px;border-bottom:1px solid #ececf0}
+.bt2 span{flex:1;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+.hero{margin:16px 20px 0;border-radius:18px;background:url(../daelasoo/assets/dls/sky4.jpg) center 45%/cover;position:relative;color:#fff;overflow:hidden}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.62) 100%)}
+.hero .t{position:absolute;left:26px;right:20px;bottom:20px;z-index:1;font-size:13px;line-height:1.5}
+.hero .t b{font-size:24px;display:block;margin-bottom:4px}
+.pm{margin:14px 20px 0;border:1.5px solid #f3c7bd;border-radius:16px;padding:12px 14px}
+.pm .ic{width:44px;height:44px;border-radius:50%;background:#fdecea;display:grid;place-items:center;font-size:22px;margin-bottom:8px}
+.pm .tg{display:inline-block;font-size:11.5px;font-weight:800;color:#fff;background:#c8381e;border-radius:6px;padding:2px 8px;margin-right:6px}
+.pm .tt{font-size:16.5px;font-weight:900}.pm .tt em{font-style:normal;color:#c8381e}
+.pm p{margin:4px 0 6px;font-size:13px;color:#3a3a3c}.pm .dd{font-size:15px;font-weight:900;color:#c8381e;margin-bottom:8px}
+.pm .bb{display:flex;gap:6px}.pm .bb span{flex:1;height:40px;border-radius:9999px;display:grid;place-items:center;font-weight:800;font-size:13.5px}
+.pm .bb .r{background:#c8381e;color:#fff}.pm .bb .w{border:1.5px solid #f3c7bd;color:#c8381e}
+.fold{position:absolute;left:0;right:0;height:0;border-top:2px dashed #0066cc;z-index:5}
+.fold span{position:absolute;right:6px;top:-22px;font-size:11px;font-weight:800;color:#0066cc;background:#fff;padding:1px 6px;border-radius:6px}
+/* 팝업 */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:3}
+.pop{position:absolute;left:10px;right:10px;top:114px;background:#fff;border-radius:18px;z-index:4;overflow:hidden;text-align:center}
+.pop .im{height:350px;background:linear-gradient(160deg,#eaf1fb,#dce8f7);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1b3a6b;font-weight:900}
+.pop .im small{font-size:16px;letter-spacing:.3em;color:#3a5aa0}.pop .im b{font-size:30px;margin:4px 0 18px}.pop .im i{font-style:normal;font-size:64px;color:#1f6fd0}
+.pop h4{margin:14px 0 6px;color:#8e2c6e;font-size:17px;letter-spacing:.15em}.pop p{margin:0 0 12px;font-size:13px;color:#3a3a3c}
+.pop .go{margin:0 18px 14px;height:44px;border-radius:12px;background:#8e2c6e;color:#fff;display:grid;place-items:center;font-weight:800}
+.pop .ft{display:flex;border-top:1px solid #ececf0}.pop .ft span{flex:1;padding:14px 0;font-size:14px}.pop .ft span+span{border-left:1px solid #ececf0;font-weight:800}
+.nav{position:absolute;left:0;right:0;z-index:4;display:flex;justify-content:center;align-items:center;gap:40px}
+.nav span{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;font-weight:900;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.nav em{font-style:normal;color:#fff;font-weight:800;font-size:13px}
+.pop .pg{display:flex;justify-content:center;align-items:center;gap:14px;padding:0 0 12px;font-size:13px;color:#6e6e73;font-weight:800}
+.pop .pg span{width:30px;height:30px;border-radius:50%;background:#f2f2f5;display:grid;place-items:center;color:#1d1d1f}
+/* 2. 유입 기록 */
+.flow{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin:6px 0 16px}
+.flow div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.55;flex:1 1 180px}
+.flow div b{display:block;font-size:13.5px;margin-bottom:2px}
+.flow .ar{flex:0 0 auto;border:0;background:none;padding:0;align-self:center;font-size:20px;color:#a1a1a6}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;font-size:13px;line-height:1.6}
+.box h5{margin:0 0 8px;font-size:13px;color:var(--sub)}
+.tg-msg{background:#e7f1fb;border-radius:12px;padding:10px 12px;font-family:inherit;white-space:pre-line;font-size:13px}
+.tg-msg mark{background:#fff3a8;padding:0 2px;border-radius:3px}
+.kv{display:grid;grid-template-columns:72px 1fr;gap:6px 8px;align-items:center}
+.kv span{color:var(--sub);font-size:12px}
+.pill{display:inline-block;border-radius:9999px;padding:2px 9px;font-size:12px;font-weight:700;margin:0 4px 4px 0}
+.pill.s{background:#f2f2f5}.pill.y{background:#ffe9e2;color:#c8381e}.pill.m{background:#e6effc;color:#0b4fb3}
+table.mini{width:100%;border-collapse:collapse;font-size:12px}
+table.mini th,table.mini td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+table.mini th{color:var(--sub);font-weight:600}
+/* 3. 미리보기 */
+.kk{width:300px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:13px}
+.kk .im{height:157px;background:url(../daelasoo/assets/dls/og_sky1.jpg) center/cover}
+.kk .tx{padding:10px 12px}.kk b{display:block;font-size:14px;margin-bottom:3px}.kk p{margin:0 0 6px;color:#3a3a3c;line-height:1.5}.kk small{color:#a1a1a6}
+.kk.bad p{background:#fff3f0}
+/* 4. 등록 창 */
+.sheet{position:absolute;left:0;right:0;bottom:0;height:776px;background:#fff;border-radius:18px 18px 0 0;z-index:4;display:flex;flex-direction:column}
+.sheet .h{display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid #ececf0;font-weight:800;font-size:17px}.sheet .h i{margin-left:auto;width:32px;height:32px;border-radius:50%;background:#f2f2f5;display:grid;place-items:center;font-style:normal;font-size:14px}
+.sheet .b{flex:1;overflow:hidden;padding:4px 18px}
+.f{font-size:12px;color:#424245;margin:10px 0 5px}.f em{color:#c8381e;font-style:normal}
+.inp{height:42px;border:1px solid #d2d2d7;border-radius:10px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vv{background:#fdf0ed;border-radius:12px;padding:2px 10px 10px;margin-top:10px}
+.ag{background:#f5f5f7;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:13px;line-height:2}
+.go{height:48px;border-radius:12px;background:#0066cc;color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
+.sheet .foot{padding:10px 18px 16px;border-top:1px solid #ececf0;background:#fff;box-shadow:0 -4px 12px rgba(0,0,0,.06)}
+/* 5 */
+.hg{display:inline-flex;flex-direction:column;background:#f6f6fe;border:1px solid #e1e1f5;border-radius:14px;padding:12px 14px;width:200px;font-size:13px}
+.hg b{font-size:15px;color:#c8381e}
+.qa{margin-top:44px;background:#fff8e6;border:1px solid #f1dca0;border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:1.75}
+@media(max-width:860px){.g3{grid-template-columns:1fr}}
+@media(max-width:560px){.pair{gap:18px;justify-content:center}.sum td:first-child{white-space:normal}}
+</style></head><body><div class="wrap">
+
+<h1>시안 r86 · 광고로 들어온 손님의 첫 화면 다듬기</h1>
+<p class="lead">2026-12-09 Aside 점검(광고 연결 주소 3개)에서 나온 1~5번을 한 묶음으로 고치는 시안입니다. 휴대폰 그림은 390 × 844px 화면을 줄여 그렸습니다. <b>"광고 손님"</b> = 주소 끝에 <code>utm_medium=paid</code>(유튜브 · 메타 광고 꼬리표)가 붙어 들어온 사람입니다.</p>
+
+<table class="sum">
+<tr><th>번호</th><th>지금</th><th>바뀐 뒤</th></tr>
+<tr><td>1. 팝업</td><td>들어오자마자 팝업이 첫 화면을 가림 (PC 는 3개)</td><td><b>광고 손님에겐 팝업 안 띄움</b> · 일반 손님은 그대로, 넘김 단추(‹ 1/3 ›)는 팝업 안쪽으로</td></tr>
+<tr><td>2. 유입 기록</td><td>광고로 왔는지 기록 없음</td><td>상담카드 · 텔레그램 · 상담이력대장 · 엑셀에 <b>'유튜브 광고 · 59A'</b> 표시 (그 기기에 30일 기억)</td></tr>
+<tr><td>3. 미리보기 문구</td><td>"준신축 첨단대라수1차 올수리 매입보장 안심단지 사두세요 첨단대라수"</td><td>뜻이 통하는 한 문장 + 입주청소 혜택</td></tr>
+<tr><td>4. 휴대폰 화면</td><td>혜택 띠 단추가 맨 아래에 걸침 · 방문예약 창 [등록하기] 반쯤 잘림</td><td>메인 사진 높이 줄여 혜택 띠가 첫 화면에 다 보임 · [등록하기] 창 아래에 고정</td></tr>
+<tr><td>5. 줄바꿈</td><td>'(사업자 부 / 담)'</td><td>'(사업자 부담)' 한 덩어리로</td></tr>
+</table>
+
+<!-- ───────── 1 ───────── -->
+<h2><span class="n">1</span>광고 손님에겐 팝업을 띄우지 않기 <span class="rec">추천</span></h2>
+<p class="desc">광고를 누른 사람은 이미 "입주청소 · 매입보장"을 보고 들어왔습니다. 같은 내용이 첫 화면 혜택 띠에 있으니 팝업은 빼고 바로 단지 화면을 보여 줍니다. <b>관심등록 · 방문예약 주소(?reg)로 들어온 손님에게 팝업을 안 띄우는 기능이 이미 있어서</b>, 광고 꼬리표도 여기에 더하는 방식입니다. 주소를 직접 치거나 검색으로 온 손님에겐 지금처럼 팝업이 뜹니다.<br>
+일반 손님용 팝업의 넘김 단추(‹ 1/3 ›)는 팝업 밖에 떠서 혜택 띠 글자 위에 겹쳤습니다 → 팝업 카드 안쪽 아래로 옮깁니다.</p>
+<div class="pair">
+  <div class="col"><span class="lab b">지금 · 광고 손님</span>
+    <div class="ph"><div class="in">
+      <div class="hd"><div class="lg"><i>DS</i>첨단대라수1차</div><div class="tel">상담문의<b>1800.7240</b></div></div>
+      <div class="tabs"><span class="on">대라수1차</span><span>단지배치</span><span>동호배치표</span><span>현재 매물</span></div>
+      <div class="st"><div class="a">● 총세대<b>300</b></div><div class="b">APT 59㎡ 150세대<br>80㎡ 150세대</div></div>
+      <div class="bt2"><span style="background:#c8381e">방문상담 예약</span><span style="background:#0066cc">관심등록하기</span></div>
+      <div class="hero" style="height:360px"></div>
+      <div class="pm"><div class="ic">🧹</div><span class="tg">기간 한정</span><span class="tt">계약 고객 <em>입주청소 무료 지원</em></span></div>
+      <div class="dim"></div>
+      <div class="pop"><div class="im"><small>관심등록 방문예약</small><b>입주청소 무상혜택</b><i>0원</i></div><h4>입주청소무상혜택</h4><p>관심등록 및 방문예약 고객 중 계약하신 세대</p><div class="go">관심등록하기</div><div class="ft"><span>오늘 하루 보지 않기</span><span>닫기</span></div></div>
+      <div class="nav" style="top:712px"><span>‹</span><em>1 / 3</em><span>›</span></div>
+    </div></div>
+    <div class="note">'닫기'를 눌러야 단지 화면이 보임 · 넘김 단추가 혜택 띠 위에 겹침</div>
+  </div>
+  <div class="col"><span class="lab a">바뀐 뒤 · 광고 손님</span>
+    <div class="ph"><div class="in">
+      <div class="hd"><div class="lg"><i>DS</i>첨단대라수1차</div><div class="tel">상담문의<b>1800.7240</b></div></div>
+      <div class="tabs"><span class="on">대라수1차</span><span>단지배치</span><span>동호배치표</span><span>현재 매물</span></div>
+      <div class="st"><div class="a">● 총세대<b>300</b></div><div class="b">APT 59㎡ 150세대<br>80㎡ 150세대</div></div>
+      <div class="bt2"><span style="background:#c8381e">방문상담 예약</span><span style="background:#0066cc">관심등록하기</span></div>
+      <div class="hero" style="height:280px"><div class="t"><b>첨단대라수1차</b>광주 첨단 민간임대 · 분양전환<br>101~104동 · 아파트 300세대</div></div>
+      <div class="pm"><div class="ic">🧹</div><span class="tg">기간 한정</span><span class="tt">계약 고객 <em>입주청소 무료 지원</em></span><p>방문예약 · 관심등록 후 계약 · 선착순 30세대</p><div class="dd">신청 마감 12.31</div><div class="bb"><span class="r">방문예약</span><span class="w">자세히 보기</span></div></div>
+    </div></div>
+    <div class="note">팝업 없이 바로 단지 화면 · 4번(사진 높이)도 함께 적용한 모습</div>
+  </div>
+  <div class="col"><span class="lab a">바뀐 뒤 · 일반 손님</span>
+    <div class="ph"><div class="in">
+      <div class="hd"><div class="lg"><i>DS</i>첨단대라수1차</div><div class="tel">상담문의<b>1800.7240</b></div></div>
+      <div class="tabs"><span class="on">대라수1차</span><span>단지배치</span><span>동호배치표</span><span>현재 매물</span></div>
+      <div class="st"><div class="a">● 총세대<b>300</b></div><div class="b">APT 59㎡ 150세대<br>80㎡ 150세대</div></div>
+      <div class="bt2"><span style="background:#c8381e">방문상담 예약</span><span style="background:#0066cc">관심등록하기</span></div>
+      <div class="hero" style="height:280px"></div>
+      <div class="dim"></div>
+      <div class="pop" style="top:96px"><div class="im" style="height:330px"><small>관심등록 방문예약</small><b>입주청소 무상혜택</b><i>0원</i></div><h4>입주청소무상혜택</h4><p>관심등록 및 방문예약 고객 중 계약하신 세대</p><div class="go">관심등록하기</div><div class="pg"><span>‹</span>1 / 3<span>›</span></div><div class="ft"><span>오늘 하루 보지 않기</span><span>닫기</span></div></div>
+    </div></div>
+    <div class="note">팝업은 그대로 · 넘김 단추가 카드 안으로 들어가 겹치지 않음</div>
+  </div>
+</div>
+<p class="desc" style="margin-top:14px">다른 방법: <b>B안</b> 광고 손님에게도 입주청소 팝업 1개만 띄우기 (헷지했지 · 한정세대 팝업은 뺌). 혜택을 한 번 더 강조하지만 '닫기'를 눌러야 하는 건 같습니다.</p>
+
+<!-- ───────── 2 ───────── -->
+<h2><span class="n">2</span>광고로 온 손님 기록 (유입 기록)</h2>
+<p class="desc">주소 끝 꼬리표를 읽어 <b>그 휴대폰 · PC에 30일 동안 기억</b>합니다. 광고를 보고 들어와 둘러본 뒤 [자세히 보기] · 분양 소식 · 검색용 페이지로 옮겨 가도, 며칠 뒤 주소를 직접 쳐서 다시 와도 등록할 때 함께 보냅니다. 서버는 정해진 값만 받습니다(아무 글이나 저장하지 않음). 개인정보는 늘지 않습니다.</p>
+<div class="flow">
+  <div><b>① 광고 누름</b>…/daelasoo/?utm_source=<b style="display:inline">youtube</b>&amp;utm_medium=paid&amp;utm_campaign=<b style="display:inline">59A</b></div><div class="ar">→</div>
+  <div><b>② 기기에 기억</b>유튜브 · 광고 · 59A · 처음 온 날 (30일)</div><div class="ar">→</div>
+  <div><b>③ 관심등록 · 방문예약</b>단지 화면 창 · 검색용 페이지 창 모두</div><div class="ar">→</div>
+  <div><b>④ 직원에게 표시</b>텔레그램 · 상담카드 · 상담이력대장 · 엑셀</div>
+</div>
+<div class="g3">
+  <div class="box"><h5>텔레그램 알림</h5><div class="tg-msg">[관심등록] 신규분양 매수 · 홍길동 · 010-****-1234
+관심: [첨단대라수1차] 입주청소 지원 혜택 상담
+<mark>유입: 유튜브 광고 · 59A</mark></div></div>
+  <div class="box"><h5>상담카드 · 유입경로 칸</h5><div class="kv"><span>유입경로</span><div><span class="pill s">사이트</span><span class="pill y">유튜브 광고 · 59A</span></div><span>처음 온 날</span><div>2026-12-10 (등록 2026-12-12)</div></div><p style="margin:8px 0 0;color:var(--sub);font-size:12px">메타 광고면 <span class="pill m">메타 광고 · 59A</span> · 광고 아닌 손님은 지금처럼 '사이트'만</p></div>
+  <div class="box"><h5>상담이력대장 '유입' 거르기 · 엑셀 칸</h5><table class="mini"><tr><th>일시</th><th>성명</th><th>유입</th></tr><tr><td>12-12 14:02</td><td>홍**</td><td>유튜브 광고 · 59A</td></tr><tr><td>12-12 10:40</td><td>김**</td><td>메타 광고 · 59A</td></tr><tr><td>12-11 19:15</td><td>이**</td><td>사이트</td></tr></table><p style="margin:8px 0 0;color:var(--sub);font-size:12px">광고별 등록 수를 셀 수 있음 → 1주 뒤 예산 판단</p></div>
+</div>
+<p class="desc" style="margin-top:12px">이름 짓기: <code>youtube</code> → 유튜브 광고, <code>meta</code> · <code>facebook</code> · <code>instagram</code> → 메타 광고, <code>naver</code> → 네이버 광고, 그 밖 → 꼬리표 그대로(영문 20자까지). 캠페인 이름(59A · 59B · 80A)은 뒤에 붙임. 메타 인스턴트 양식으로 받은 연락처는 메타 화면에 있으니 여기와 별개입니다.<br>
+<b>구글 태그(전환 측정)</b>는 구글 애즈 계정에서 '전환 코드'를 받아야 넣을 수 있어 이번 묶음에선 빼고, ② 구글 애즈 입력 때 함께 합니다.</p>
+
+<!-- ───────── 3 ───────── -->
+<h2><span class="n">3</span>링크 미리보기 설명 문구</h2>
+<p class="desc">카카오톡 · 문자 · 페이스북에 주소를 붙이면 나오는 카드입니다. 제목과 사진은 그대로 두고 <b>설명 한 줄</b>만 바꿉니다. 카카오톡은 예전 미리보기를 한동안 기억하므로, 바꾼 뒤 카카오 '공유 디버거'에서 새로 읽히게 합니다.</p>
+<div class="pair">
+  <div class="col"><span class="lab b">지금</span><div class="kk bad"><div class="im"></div><div class="tx"><b>첨단대라수1차 | 올수리 준신축 | 매입보장 안심단지</b><p>준신축 첨단대라수1차 올수리 매입보장 안심단지 사두세요 첨단대라수</p><small>rental-home.kr</small></div></div></div>
+  <div class="col"><span class="lab a">A안 <span class="rec">추천</span></span><div class="kk"><div class="im"></div><div class="tx"><b>첨단대라수1차 | 올수리 준신축 | 매입보장 안심단지</b><p>3년 살아 보고, 3년 뒤 분양가 그대로 다시 사드립니다(약정 조건). 12월 계약 고객 입주청소 무료.</p><small>rental-home.kr</small></div></div><div class="note">혜택이 끝나는 1월에 뒷문장만 지우면 됨</div></div>
+  <div class="col"><span class="lab a">B안</span><div class="kk"><div class="im"></div><div class="tx"><b>첨단대라수1차 | 올수리 준신축 | 매입보장 안심단지</b><p>광주 첨단 2018년 준공 300세대 · 59㎡ · 80㎡. 3년 뒤 분양가 매입보장(약정 조건), 남은 층과 실입주금을 확인하세요.</p><small>rental-home.kr</small></div></div><div class="note">날짜가 없어 오래 써도 됨</div></div>
+</div>
+
+<!-- ───────── 4 ───────── -->
+<h2><span class="n">4</span>휴대폰 첫 화면 · 방문예약 창</h2>
+<p class="desc"><b>① 메인 사진 높이</b>: 휴대폰에서 약 360px → 280px. 사진 위 글(단지 이름 · 설명 · 점)은 그대로 들어갑니다. 혜택 띠가 약 80px 올라와 <b>[방문예약] · [자세히 보기] 단추까지 첫 화면에 다 보입니다</b>(파란 점선 = 스크롤 없이 보이는 끝). 위쪽 메뉴 · 숫자 · 큰 단추 2개는 그대로입니다.<br>
+<b>② 방문예약 창</b>: [등록하기] 단추를 창 맨 아래에 붙여 둡니다. 내용은 그 위에서 스크롤되고, 단추는 항상 보입니다.</p>
+<div class="pair">
+  <div class="col"><span class="lab b">지금 · 첫 화면</span>
+    <div class="ph"><div class="in">
+      <div class="hd"><div class="lg"><i>DS</i>첨단대라수1차</div><div class="tel">상담문의<b>1800.7240</b></div></div>
+      <div class="tabs"><span class="on">대라수1차</span><span>단지배치</span><span>동호배치표</span><span>현재 매물</span></div>
+      <div class="st"><div class="a">● 총세대<b>300</b></div><div class="b">APT 59㎡ 150세대<br>80㎡ 150세대</div></div>
+      <div class="bt2"><span style="background:#c8381e">방문상담 예약</span><span style="background:#0066cc">관심등록하기</span></div>
+      <div class="hero" style="height:360px"><div class="t"><b>첨단대라수1차</b>광주 첨단 민간임대 · 분양전환<br>101~104동 · 아파트 300세대<br>80㎡ · 59㎡ 5개 타입</div></div>
+      <div class="pm"><div class="ic">🧹</div><span class="tg">기간 한정</span><span class="tt">계약 고객 <em>입주청소 무료 지원</em></span><p>방문예약 · 관심등록 후 계약 · 선착순 30세대</p><div class="dd">신청 마감 12.31</div><div class="bb"><span class="r">방문예약</span><span class="w">자세히 보기</span></div></div>
+      <div class="fold" style="top:800px"><span>첫 화면 끝</span></div>
+    </div></div>
+    <div class="note">단추가 화면 끝에 겨우 걸침 (작은 폰은 안 보임)</div>
+  </div>
+  <div class="col"><span class="lab a">바뀐 뒤 · 첫 화면</span>
+    <div class="ph"><div class="in">
+      <div class="hd"><div class="lg"><i>DS</i>첨단대라수1차</div><div class="tel">상담문의<b>1800.7240</b></div></div>
+      <div class="tabs"><span class="on">대라수1차</span><span>단지배치</span><span>동호배치표</span><span>현재 매물</span></div>
+      <div class="st"><div class="a">● 총세대<b>300</b></div><div class="b">APT 59㎡ 150세대<br>80㎡ 150세대</div></div>
+      <div class="bt2"><span style="background:#c8381e">방문상담 예약</span><span style="background:#0066cc">관심등록하기</span></div>
+      <div class="hero" style="height:280px"><div class="t"><b>첨단대라수1차</b>광주 첨단 민간임대 · 분양전환<br>101~104동 · 아파트 300세대<br>80㎡ · 59㎡ 5개 타입</div></div>
+      <div class="pm"><div class="ic">🧹</div><span class="tg">기간 한정</span><span class="tt">계약 고객 <em>입주청소 무료 지원</em></span><p>방문예약 · 관심등록 후 계약 · 선착순 30세대</p><div class="dd">신청 마감 12.31</div><div class="bb"><span class="r">방문예약</span><span class="w">자세히 보기</span></div></div>
+      <div class="fold" style="top:800px"><span>첫 화면 끝</span></div>
+    </div></div>
+    <div class="note">혜택 띠와 단추가 첫 화면 안에 다 들어옴</div>
+  </div>
+  <div class="col"><span class="lab a">바뀐 뒤 · 방문예약 창</span>
+    <div class="ph"><div class="in">
+      <div class="dim" style="background:rgba(0,0,0,.45)"></div>
+      <div class="sheet"><div class="h">방문상담 예약<i>✕</i></div>
+        <div class="b">
+          <div class="r2"><div><div class="f">관심단지</div><div class="inp"></div></div><div><div class="f">관심 호실</div><div class="inp"></div></div></div>
+          <div class="r2"><div><div class="f">성명 <em>*</em></div><div class="inp"></div></div><div><div class="f">연락처 <em>*</em></div><div class="inp"></div></div></div>
+          <div class="f">생년월일 (선택)</div><div class="inp"></div>
+          <div class="vv"><div class="r2"><div><div class="f">방문일 <em>*</em></div><div class="inp" style="background:#fff"></div></div><div><div class="f">방문 시간 <em>*</em></div><div class="inp" style="background:#fff"></div></div></div></div>
+          <div class="f">거래 구분 · 선택 사항</div><div class="inp"></div>
+          <div class="f">내용</div><div class="inp" style="height:76px"></div>
+          <div class="ag">☐ <b>전체 동의</b><br>☐ [필수] 개인정보 수집 및 이용 동의<br>☐ [선택] 마케팅 수신 동의</div>
+        </div>
+        <div class="foot"><div class="go">등록하기</div></div>
+      </div>
+    </div></div>
+    <div class="note">[등록하기]가 창 아래에 늘 보이고 내용만 스크롤</div>
+  </div>
+</div>
+
+<!-- ───────── 5 ───────── -->
+<h2><span class="n">5</span>헷지했지 칸 줄바꿈</h2>
+<p class="desc">좁은 휴대폰에서 괄호 안 글이 중간에서 끊기지 않게 '(사업자 부담)'을 한 덩어리로 묶습니다.</p>
+<div class="pair">
+  <div class="col"><span class="lab b">지금</span><div class="hg"><b>약정 수수료 무료 (사업자 부<br>담)</b></div></div>
+  <div class="col"><span class="lab a">바뀐 뒤</span><div class="hg"><b>약정 수수료 무료<br>(사업자 부담)</b></div></div>
+</div>
+
+<div class="qa"><b>함께 정해 주실 것 (이번 묶음과 별개, 선택)</b><br>
+등록 창 '내용 보기'와 개인정보처리방침이 조금 다릅니다 — ① 창에는 팩스 0504-318-3997 이 있고 처리방침엔 없음 ② 처리방침엔 국외 이전(Cloudflare · 텔레그램)이 있고 창의 동의 글엔 없음.<br>
+추천: 창 '내용 보기' 맨 아래에 <b>"자세한 내용은 개인정보처리방침"</b> 링크를 달고, 팩스는 처리방침에도 넣어 두 곳을 맞추기.</div>
+
+</div></body></html>
