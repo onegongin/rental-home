@@ -37,3 +37,10 @@ test('검색용 페이지 창 · 단지 화면: 광고 유입 보냄 · 개인�
   assert.match(d, /adMem\(\)/); assert.match(d, /card\.ad = \{/); assert.match(d, /href="privacy"[^>]*>개인정보처리방침/);
   assert.match(fs.readFileSync('public/daelasoo/privacy.html', 'utf8'), /팩스 0504-318-3997/);
 });
+
+test('상담카드 유입경로: 메타 · 유튜브 단추 · 글 · 광고 손님 자동 (시안 r87)', () => {
+  const d = fs.readFileSync('public/daelasoo/dashboard.dc.html', 'utf8');
+  assert.match(d, /inChips: \['방문', '유선', '부동산', '지인', '사이트', '메타', '유튜브'\]/);
+  assert.match(d, /v === '메타' \|\| v === '유튜브' \? v :/);
+  assert.match(d, /\/\^메타\/\.test\(\(c\.ad \|\| \{\}\)\.label/);
+});
