@@ -48,7 +48,7 @@ const HTML = '<div class="lp-dim" id="lp" hidden><div class="lp" role="dialog" a
   '<div class="lp-ag"><label class="all"><input type="checkbox" data-all> 전체 동의</label>' +
   '<label><input type="checkbox" name="req"> <span><em>[필수]</em> 개인정보 수집 및 이용 동의</span></label>' +
   '<label><input type="checkbox" name="mkt"> [선택] 마케팅 활용 및 광고성 정보 수신 동의</label>' +
-  '<details><summary>내용 보기</summary>' + privHtml + '</details>' +
+  '<details><summary>내용 보기</summary>' + privHtml + '<p style="margin:2px 0 6px">자세한 내용은 <a data-lp-priv target="_blank" rel="noopener" style="color:#0066cc">개인정보처리방침</a></p></details>' +
   '<small>* 미동의 시 방문예약, 혜택 및 현장 이벤트 사은품 지급 대상에서 제외될 수 있습니다</small></div>' +
   '<div class="lp-err" id="lp-e" hidden></div><button class="lp-go" id="lp-go">등록하기</button></form>' +
   '<div class="lp-ok" id="lp-ok" hidden><i>✓</i><b>작성되었습니다</b><span style="color:#6e6e73">담당자가 곧 연락드리겠습니다<br>상담문의 : <b style="display:inline;font-size:14px">' + e(TEL) + '</b></span>' +
@@ -58,6 +58,12 @@ const HTML = '<div class="lp-dim" id="lp" hidden><div class="lp" role="dialog" a
 const JS = `(function(){
 var dim=document.getElementById('lp'),f=document.getElementById('lp-f'),ok=document.getElementById('lp-ok'),er=document.getElementById('lp-e'),go=document.getElementById('lp-go'),vb=document.getElementById('lp-v'),visit=false,last=null;
 var p2=function(n){return String(n).padStart(2,'0')},ymd=function(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+var pv=document.querySelector('[data-lp-priv]'),bm=location.pathname.match(/^\/[^\/]+\//);if(pv)pv.href=(bm?bm[0]:'/')+'privacy';
+// 광고 유입 기억 (시안 r86) — 단지 화면 adMem() 과 같은 이름 · 규칙 (utm 꼬리표 30일, 같은 광고면 처음 온 날 유지)
+var ad=(function(){try{var K='dls-ad',q=new URLSearchParams(location.search),now=Date.now(),cut=function(v){return String(v||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,20)},o=null;
+ try{o=JSON.parse(localStorage.getItem(K)||'null')}catch(x){}if(o&&!(now-o.t<30*864e5))o=null;
+ var sv=cut(q.get('utm_source'));if(sv){var a={s:sv,m:cut(q.get('utm_medium')),c:cut(q.get('utm_campaign')),at:ymd(new Date(now)),t:now};if(!o||o.s!==a.s||o.c!==a.c){o=a;try{localStorage.setItem(K,JSON.stringify(a))}catch(x){}}}
+ return o}catch(x){return null}})();
 var sel=f.vTime;sel.add(new Option('시간 선택',''));for(var m=600;m<=1020;m+=30)sel.add(new Option(p2(Math.floor(m/60))+':'+p2(m%60)));
 f.vDate.min=ymd(new Date());
 fetch('/api/public/complexes').then(function(r){return r.json()}).then(function(j){if(!j||!j.ok||!j.list||!j.list.length)return;var c=f.complex;c.innerHTML='';j.list.forEach(function(n){var o=new Option(n,n,n===j.def,n===j.def);c.add(o)})}).catch(function(){});
@@ -83,6 +89,7 @@ f.addEventListener('submit',function(ev){ev.preventDefault();er.hidden=true;
  var n=new Date(),at=ymd(n)+' '+p2(n.getHours())+':'+p2(n.getMinutes()),v=visit?f.vDate.value+' '+f.vTime.value:'',t=f.text.value.trim();
  var card={id:'g'+Date.now(),kind:'client',at:at,interest:f.interest.value.trim(),complex:f.complex.value,name:name,phone:ph,birth:'',text:(visit?'[방문상담 예약] '+v+(t?'\\n':''):'')+t,visit:v||undefined,
   consent:{req:true,mkt:f.mkt.checked,third:false,at:at}};
+ if(ad)card.ad={s:ad.s,m:ad.m,c:ad.c,at:ad.at};
  go.disabled=true;go.textContent='보내는 중…';
  (window.hwipTs?window.hwipTs():Promise.resolve('')).then(function(ts){return fetch('/api/public/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({card:card,ts:ts})})})
  .then(function(r){return r.json()}).then(function(j){if(!j.ok)return bad(j.err==='rate'?'접수가 너무 많습니다. 잠시 후 다시 시도하시거나 ${TEL}으로 전화 주세요':j.err==='robot'?'자동 등록 방지 확인에 실패했습니다. 새로고침 후 다시 시도해 주세요':'입력 내용을 확인해 주세요');

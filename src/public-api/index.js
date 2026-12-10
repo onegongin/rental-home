@@ -22,6 +22,20 @@ const KINDS = ['buyer', 'seller', 'client', 'owner'];
 const str = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '';
 const plain = (v, n) => { try { const s = JSON.stringify(v); return v && typeof v === 'object' && s.length <= n ? JSON.parse(s) : undefined; } catch (e) { return undefined; } };
 
+// 광고 유입 (시안 r86 확정 2026-12-10) — 화면이 주소 꼬리표(utm_source · utm_medium · utm_campaign)를 기기에 30일 기억했다가 함께 보냄
+//   정해진 글자(영문 · 숫자 · _ - 20자)만 받고 이름은 서버가 붙임 → '유튜브 광고 · 59A'
+const AD_SRC = { youtube: '유튜브', yt: '유튜브', meta: '메타', facebook: '메타', fb: '메타', instagram: '메타', ig: '메타', naver: '네이버', google: '구글', kakao: '카카오', daangn: '당근', karrot: '당근' };
+const AD_PAID = /^(paid|cpc|ppc|cpm|ad|ads|paid_social|paidsocial|display|video)$/i;
+const tok = v => /^[A-Za-z0-9_-]{1,20}$/.test(String(v || '').trim()) ? String(v).trim() : '';
+export function cleanAd(a) {
+  if (!a || typeof a !== 'object') return null;
+  const s = tok(a.s), m = tok(a.m), c = tok(a.c), at = /^\d{4}-\d{2}-\d{2}$/.test(String(a.at || '')) ? a.at : '';
+  if (!s) return null;
+  const label = (AD_SRC[s.toLowerCase()] || s) + (AD_PAID.test(m) ? ' 광고' : '') + (c ? ' · ' + c : '');
+  return { s, m, c, at, label };
+}
+export const isPaid = m => AD_PAID.test(String(m || ''));
+
 // 화면이 보낸 등록 카드에서 허용한 칸만 골라 담는다. 틀리면 null
 export function cleanLead(c) {
   if (!c || typeof c !== 'object') return null;
@@ -29,7 +43,7 @@ export function cleanLead(c) {
   const name = str(c.name, 30);
   if (!KINDS.includes(c.kind) || !name || !/^0\d{8,10}$/.test(digits)) return null;
   if (!c.consent || c.consent.req !== true) return null; // [필수] 수집·이용 동의
-  const visit = str(c.visit, 40);
+  const visit = str(c.visit, 40), ad = cleanAd(c.ad);
   const card = {
     id: /^g\d{10,16}$/.test(String(c.id || '')) ? c.id : 'g' + Date.now(),
     kind: c.kind, at: str(c.at, 30), unit: str(c.unit, 20), interest: str(c.interest, 200), complex: str(c.complex, 40) || undefined,
@@ -40,7 +54,7 @@ export function cleanLead(c) {
     consent: { req: true, mkt: !!c.consent.mkt, third: !!c.consent.third, at: str(c.consent.at, 30) },
     tags: visit ? ['상담', '방문예약'] : ['상담'],
     // 유입경로 = 사이트 (상담카드와 같은 모양, 2026-11-17 대표 — 개인 소유자 · 신규분양 매수 모두)
-    inflow: { ch: ['사이트'], visitAt: '', visitBy: '', media: [], brokers: [], friend: '' }, inflowText: '사이트(' + (visit ? '방문예약' : '관심등록') + ')',
+    inflow: { ch: ['사이트'], visitAt: '', visitBy: '', media: [], brokers: [], friend: '' }, inflowText: '사이트(' + (visit ? '방문예약' : '관심등록') + (ad ? ' · ' + ad.label : '') + ')', ad: ad || undefined,
     want: plain(c.want, 3000) || null, gsb: plain(c.gsb, 2000)
   };
   return JSON.stringify(card).length <= 20000 ? card : null;
@@ -57,6 +71,7 @@ export function leadNote(c) {
   if (c.visit) lines.push('방문 희망: ' + c.visit);
   if (c.interest || c.complex) lines.push('관심: ' + (c.complex ? '[' + c.complex + '] ' : '') + String(c.interest || '').slice(0, 80));
   if (c.text) lines.push('문의: ' + c.text.slice(0, 120));
+  if (c.ad) lines.push('유입: ' + c.ad.label);
   return { kind: sell ? 'sell' : 'lead', text: lines.join('\n'), path: '?go=c:' + c.id };
 }
 

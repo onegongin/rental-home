@@ -40,12 +40,12 @@ export const SETS = {
   },
   consults: {
     label: '상담이력', note: '상담카드 한 장 = 한 줄',
-    cols: [C('at', '작성일시', 1), C('writer', '작성자', 1), C('kind', '구분', 1), C('unit', '호실', 1), C('gd', '감도', 1), C('name', '성명', 1, { nm: 1 }), C('phone', '연락처', 1, { ph: 1 }), C('text', '상담내용', 1), C('mgr', '담당', 1), C('changes', '변동사항'), C('interest', '관심'), C('deals', '거래'), C('want', '희망 동 · 층 · 타입'), C('budget', '예산'), C('visit', '방문일시'), C('inflow', '유입경로'), C('mkt', '광고 수신 동의')],
+    cols: [C('at', '작성일시', 1), C('writer', '작성자', 1), C('kind', '구분', 1), C('unit', '호실', 1), C('gd', '감도', 1), C('name', '성명', 1, { nm: 1 }), C('phone', '연락처', 1, { ph: 1 }), C('text', '상담내용', 1), C('mgr', '담당', 1), C('changes', '변동사항'), C('interest', '관심'), C('deals', '거래'), C('want', '희망 동 · 층 · 타입'), C('budget', '예산'), C('visit', '방문일시'), C('inflow', '유입경로'), C('ad', '광고 유입'), C('mkt', '광고 수신 동의')],
     async rows(db, f) {
       return (await X.cards(db)).filter(c => inRange(day(c.at), f) && (!f.mgr || c.mgr === f.mgr) && (!f.dong || dongOf(c.unit) === f.dong) && (!f.deal || cardDeals(c).includes(f.deal)))
         .sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')))
         .map(c => { const w = c.want || {}; return { at: c.at || '', writer: c.writer || '', kind: (KIND[c.kind] || c.kind || '') + (c.visit ? ' · 방문예약' : ''), unit: unitText(c.unit), gd: (c.ct && c.ct.gd) || '', name: c.name || '', phone: c.phone || '', text: c.text || '', mgr: c.mgr || '',   /* 감도 = 그 상담카드에서 고른 값 (시안 r71 · 상담이력대장 칸과 같은 자리) */
-          changes: Array.isArray(c.changes) ? c.changes.join(' / ') : '', interest: c.interest || '', deals: cardDeals(c).map(k => DEALS[k] || k).join(' · '), want: [w.dong, w.floor, w.type].filter(Boolean).join(' · '), budget: w.budget || '', visit: c.visit || '', inflow: c.inflowText || '', mkt: c.consent ? (c.consent.mkt ? 'Y' : 'N') : '' }; });
+          changes: Array.isArray(c.changes) ? c.changes.join(' / ') : '', interest: c.interest || '', deals: cardDeals(c).map(k => DEALS[k] || k).join(' · '), want: [w.dong, w.floor, w.type].filter(Boolean).join(' · '), budget: w.budget || '', visit: c.visit || '', inflow: c.inflowText || '', ad: (c.ad && c.ad.label) || '', mkt: c.consent ? (c.consent.mkt ? 'Y' : 'N') : '' }; });
     }
   },
   listings: {
@@ -91,11 +91,11 @@ export const SETS = {
   },
   leads: {
     label: '관심등록 원본', note: '사이트에서 손님이 직접 넣은 그대로 (직원이 고치기 전)',
-    cols: [C('at', '접수일시', 1), C('kind', '구분', 1), C('name', '성명', 1, { nm: 1 }), C('phone', '연락처', 1, { ph: 1 }), C('birth', '생년월일'), C('unit', '호실', 1), C('interest', '관심', 1), C('visit', '방문 희망', 1), C('text', '문의', 1), C('req', '필수 동의'), C('mkt', '광고 수신 동의', 1), C('third', '제3자 제공 동의'), C('agreeAt', '동의 일시')],
+    cols: [C('at', '접수일시', 1), C('kind', '구분', 1), C('name', '성명', 1, { nm: 1 }), C('phone', '연락처', 1, { ph: 1 }), C('birth', '생년월일'), C('unit', '호실', 1), C('interest', '관심', 1), C('visit', '방문 희망', 1), C('text', '문의', 1), C('ad', '광고 유입', 1), C('adAt', '처음 온 날'), C('req', '필수 동의'), C('mkt', '광고 수신 동의', 1), C('third', '제3자 제공 동의'), C('agreeAt', '동의 일시')],
     async rows(db, f) {
       const gs = (await X.cards(db)).filter(c => c.guest && inRange(day(c.at), f) && (!f.dong || dongOf(c.unit) === f.dong));
       const first = await X.firstVersions(db, gs.map(c => String(c.id)));
-      return gs.sort((a, b) => String(b.at || '').localeCompare(String(a.at || ''))).map(c0 => { const c = first[c0.id] || c0, k = c.consent || {}; return { at: c.at || '', kind: (KIND[c.kind] || c.kind || '') + (c.visit ? ' · 방문예약' : ''), name: c.name || '', phone: c.phone || '', birth: c.birth || '', unit: unitText(c.unit), interest: c.interest || '', visit: c.visit || '', text: c.text || '',
+      return gs.sort((a, b) => String(b.at || '').localeCompare(String(a.at || ''))).map(c0 => { const c = first[c0.id] || c0, k = c.consent || {}; return { at: c.at || '', kind: (KIND[c.kind] || c.kind || '') + (c.visit ? ' · 방문예약' : ''), name: c.name || '', phone: c.phone || '', birth: c.birth || '', unit: unitText(c.unit), interest: c.interest || '', visit: c.visit || '', text: c.text || '', ad: (c.ad && c.ad.label) || '', adAt: (c.ad && c.ad.at) || '',
         req: k.req || c.agree ? 'Y' : '', mkt: k.mkt ? 'Y' : 'N', third: k.third ? 'Y' : 'N', agreeAt: k.at || '' }; });
     }
   }
