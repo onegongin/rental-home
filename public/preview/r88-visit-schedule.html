@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>시안 r88 · 예약방문 스케줄</title>
+<link rel="stylesheet" href="style-tokens.css">
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:22px;margin:0 0 6px}.lead{color:var(--sub);font-size:14px;margin:0 0 18px;line-height:1.6}
+h2{font-size:16px;margin:0 0 10px}.box{padding:16px 18px;margin-bottom:16px}
+.note{font-size:13px;color:var(--sub);line-height:1.75;margin:8px 0 0}.note b{color:var(--fg)}
+table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top;line-height:1.55}th{color:#6e6e73}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 0 8px}.now{background:#f0f0f2;color:#6e6e73}.new{background:#eaf6ee;color:#157a3f}.rec{background:#0066cc;color:#fff}
+.scr{background:#f5f5f7;border:1px solid var(--line);border-radius:14px;padding:12px}
+.hd{background:#fff;border-radius:12px;padding:11px 13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:#6e6e73}.hd b{font-size:15px;color:#1d1d1f}
+.cp{border:1px solid #d2d2d7;border-radius:99px;padding:3px 10px;background:#fff;color:#1d1d1f;font-weight:700}.cp.on{background:#1d1d1f;color:#fff}
+.up{background:#fff;border-radius:12px;padding:11px 13px;margin-top:10px}.up>b{font-size:13.5px}
+.it{display:grid;grid-template-columns:118px 1fr auto;gap:8px;align-items:center;background:#eef5ff;border:1px solid #b9d3f3;border-radius:9px;padding:8px 10px;margin-top:6px;font-size:12.5px}.it.g{background:#fff4e8;border-color:#f5d0a8}
+.it i{font-style:normal;color:#0066cc;font-weight:700;font-size:11.5px}.it.g i{color:#b25000}
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.day{background:#fff;border:1px solid #ececf0;border-radius:12px;padding:10px;font-size:11.5px;color:#8e8e93}.day>b{display:block;font-size:13px;color:#1d1d1f;margin-bottom:6px}
+.sl{border:1px solid #f0f0f2;border-radius:7px;padding:5px 7px;margin-bottom:3px}.sl.on{background:#eef5ff;border-color:#b9d3f3;color:#1d1d1f}.sl.g{background:#fff4e8;border-color:#f5d0a8;color:#1d1d1f}
+.empty{min-height:120px;display:grid;place-items:center;color:#c8381e;font-weight:700;font-size:13px}
+@media(max-width:760px){.days{grid-template-columns:1fr}.it{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>시안 r88 · 예약방문 스케줄이 비어 있는 문제</h1>
+<p class="lead"><b>상담카드 예약은 잘 저장되어 있습니다.</b> 12/13(일) 14:00 · 15:00 두 건 모두 담당 최윤진으로 들어 있습니다. 스케줄 <b>화면</b>이 그 자료를 못 보여 주고 있었습니다. 다시 입력하실 필요는 없습니다.</p>
+
+<div class="card box"><h2>① 찾은 문제</h2>
+<table><tr><th style="width:30%">문제</th><th>까닭</th><th style="width:32%">고치는 방법</th></tr>
+<tr><td><b>1. 스케줄이 통째로 비어 보임</b><br>(이번 문제)</td><td>스케줄과, 안 쓰는 '학교 안내' 창이 프로그램 안에서 같은 이름을 써서 스케줄 내용이 매번 지워짐. 11/17 처음 만들 때부터 있던 문제</td><td>이름을 따로 씀 → 저장된 예약이 바로 나옴</td></tr>
+<tr><td><b>2. 예약을 눌러도 상담카드가 안 열림</b></td><td>유입경로를 읽다가 오류로 멈춤</td><td>그 손님의 지난 상담 내용까지 불러와 열기</td></tr>
+<tr><td><b>3. 연락처가 가려진 직원에게는 1건만 보임</b></td><td>가려진 번호가 모두 010-****-**** 로 같아 한 사람으로 묶임</td><td>상담이력 N차와 같은 '사람 표시'로 구분</td></tr>
+<tr><td><b>4. 같은 시간에 2건이면 1건만 보임</b></td><td>시간 칸마다 첫 예약만 그림</td><td>같은 시간 예약을 모두 보여 줌</td></tr></table>
+</div>
+
+<div class="card box"><h2>② 화면 모양</h2>
+<span class="tag now">지금</span>
+<div class="scr"><div class="hd"><b>예약방문 상담 스케줄</b><span style="margin-left:auto">기준일 [연도-월-일]</span></div><div class="empty">날짜 · 시간 · 예약이 하나도 안 나옴</div></div>
+
+<p style="margin:18px 0 0"><span class="tag rec">A안 · 추천</span> <b style="font-size:13.5px">시간표 복구 + 맨 위에 '다가오는 예약' 목록</b></p>
+<div class="scr"><div class="hd"><b>예약방문 상담 스케줄</b>2026.12.11 이후 일정 · 예약 3건<span style="margin-left:auto;display:flex;gap:5px;flex-wrap:wrap"><span class="cp">지난 일정 포함</span><span class="cp on">전체</span><span class="cp">내 담당</span></span></div>
+<div class="up"><b>다가오는 예약 3건</b>
+<div class="it"><b>12/13 (일) 14:00</b><span>고객 가 <i>담당 최윤진</i></span><span>010-0000-0001</span></div>
+<div class="it"><b>12/13 (일) 15:00</b><span>고객 나 <i>담당 최윤진</i></span><span>010-0000-0002</span></div>
+<div class="it g"><b>12/14 (월) 11:00</b><span>고객 다 <i>손님 신청 · 담당 미배정</i></span><span>010-0000-0003</span></div></div>
+<div class="days"><div class="day" style="border-color:#0066cc"><b>12/11 (금) · 오늘</b><div class="sl">10:00</div><div class="sl">10:30</div><div class="sl">11:00</div><div class="sl">… 18:30</div></div>
+<div class="day"><b>12/13 (일) <span style="color:#0066cc;font-size:11px">2건</span></b><div class="sl">13:30</div><div class="sl on">14:00 <b>고객 가</b> · 담당 최윤진</div><div class="sl">14:30</div><div class="sl on">15:00 <b>고객 나</b> · 담당 최윤진</div></div>
+<div class="day"><b>12/14 (월) <span style="color:#0066cc;font-size:11px">1건</span></b><div class="sl">10:30</div><div class="sl g">11:00 <b>고객 다</b> · 손님 신청</div><div class="sl">11:30</div><div class="sl">…</div></div></div></div>
+<p class="note">· 휴대폰에서는 오늘 시간표(18칸)가 먼저 나와 예약이 화면 두 개쯤 아래로 밀립니다 → 목록이 맨 위에 있으면 <b>열자마자 보입니다</b><br>· 목록 · 시간표 어느 쪽을 눌러도 그 손님 상담카드가 열림</p>
+
+<p style="margin:18px 0 0"><span class="tag now">B안</span> <b style="font-size:13.5px">시간표만 복구</b></p>
+<p class="note" style="margin-top:0">위 그림에서 '다가오는 예약' 목록만 뺀 모양입니다 (11/17 확정하신 시안 r49 그대로). ①의 문제 4가지는 똑같이 고칩니다.</p>
+</div>
+
+<div class="card box"><h2>③ 스케줄에 자동으로 들어오는 것</h2>
+<table><tr><th>어디서 등록</th><th>스케줄 표시</th></tr>
+<tr><td>직원 상담카드 › 방문 · 관심호실 › <b>예약방문</b></td><td>저장하면 바로 · 파란 칸 · 담당 이름</td></tr>
+<tr><td>손님 사이트 › <b>방문상담 예약</b></td><td>접수되면 바로 · 주황 칸 · '손님 신청 · 담당 미배정' → 상담카드를 만들면 파란 칸으로</td></tr></table>
+<p class="note">· 예약을 바꾸면 그 손님의 <b>가장 최근 상담카드</b> 기준으로 바뀝니다<br>· 유입경로 '방문'에 적는 시간은 <b>이미 다녀간 기록</b>이라 스케줄에는 안 들어갑니다</p>
+</div>
+
+<div class="card box"><h2>정해 주실 것</h2><p class="note" style="margin:0"><b>A안 (추천)</b> 시간표 복구 + 다가오는 예약 목록 / <b>B안</b> 시간표만 복구<br>"A안 확정"이라고 하시면 넣고 미리보기 주소로 보여 드립니다.</p></div>
+</div></body></html>
