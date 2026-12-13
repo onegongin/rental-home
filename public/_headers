@@ -16,6 +16,8 @@
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
 /daelasoo/config.js
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/daelasoo/measure.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /daelasoo/turnstile.js
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /daelasoo/site.js

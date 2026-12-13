@@ -58,7 +58,7 @@ const HTML = '<div class="lp-dim" id="lp" hidden><div class="lp" role="dialog" a
 const JS = `(function(){
 var dim=document.getElementById('lp'),f=document.getElementById('lp-f'),ok=document.getElementById('lp-ok'),er=document.getElementById('lp-e'),go=document.getElementById('lp-go'),vb=document.getElementById('lp-v'),visit=false,last=null;
 var p2=function(n){return String(n).padStart(2,'0')},ymd=function(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
-var pv=document.querySelector('[data-lp-priv]'),bm=location.pathname.match(/^\/[^\/]+\//);if(pv)pv.href=(bm?bm[0]:'/')+'privacy';
+var pv=document.querySelector('[data-lp-priv]'),bm=location.pathname.match(/^\\/[^\\/]+\\//);if(pv)pv.href=(bm?bm[0]:'/')+'privacy';
 // 광고 유입 기억 (시안 r86) — 단지 화면 adMem() 과 같은 이름 · 규칙 (utm 꼬리표 30일, 같은 광고면 처음 온 날 유지)
 var ad=(function(){try{var K='dls-ad',q=new URLSearchParams(location.search),now=Date.now(),cut=function(v){return String(v||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,20)},o=null;
  try{o=JSON.parse(localStorage.getItem(K)||'null')}catch(x){}if(o&&!(now-o.t<30*864e5))o=null;
@@ -93,7 +93,7 @@ f.addEventListener('submit',function(ev){ev.preventDefault();er.hidden=true;
  go.disabled=true;go.textContent='보내는 중…';
  (window.hwipTs?window.hwipTs():Promise.resolve('')).then(function(ts){return fetch('/api/public/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({card:card,ts:ts})})})
  .then(function(r){return r.json()}).then(function(j){if(!j.ok)return bad(j.err==='rate'?'접수가 너무 많습니다. 잠시 후 다시 시도하시거나 ${TEL}으로 전화 주세요':j.err==='robot'?'자동 등록 방지 확인에 실패했습니다. 새로고침 후 다시 시도해 주세요':'입력 내용을 확인해 주세요');
-  f.hidden=true;ok.hidden=false})
+  f.hidden=true;ok.hidden=false;if(window.gadsLead)window.gadsLead(card.id)})
  .catch(function(){bad('접수하지 못했습니다. 잠시 후 다시 시도하시거나 ${TEL}으로 전화 주세요')})});
 })();`;
 
@@ -109,4 +109,4 @@ export const leadPopIn = (scope, D) => { const s = '<style>' + CSS + '</style>' 
   return out;
 };
 export const leadPop = () => '<style>' + CSS + '</style>' + HTML +
-  '<script src="/config.js"></script><script src="/turnstile.js"></script><script>' + JS.replace(/<\/script/gi, '<\\/script') + '</script>';
+  '<script src="/config.js"></script><script src="/measure.js"></script><script src="/turnstile.js"></script><script>' + JS.replace(/<\/script/gi, '<\\/script') + '</script>';

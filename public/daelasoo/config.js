@@ -5,3 +5,7 @@ window.CC_SYNC_URL = '';
 // 로봇 확인(Cloudflare Turnstile) 사이트 키. 아이파크 위젯과 나눔 — 배포(R5) 때 rental-home 위젯을 새로 만들어 진짜 키를 넣는다
 // 그 전에는 Cloudflare 시험용 키(항상 통과)
 window.HWIP_TS_KEY = '0x4AAAAAAGC-i_g1Eh_tFw6l';
+
+// 구글 애즈 측정 (measure.js) — 목표 › 전환 › '예약' › 태그 직접 설치에 나오는 값. 비밀값 아님. 비우면 꺼짐
+window.GADS_ID = '';      // 전환 ID  예: AW-12345678901
+window.GADS_LABEL = '';   // 전환 라벨
