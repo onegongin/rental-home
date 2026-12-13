@@ -1,5 +1,5 @@
 // 구글 애즈 측정 (2026-12-13 대표 A안) — 손님 화면에만. 번호는 config.js 의 GADS_ID · GADS_LABEL (비어 있으면 아무것도 안 함)
-//   신청이 서버에 접수된 뒤에만 window.gadsLead(등록번호) → '예약' 전환 1건. 이름 · 전화번호는 보내지 않음
+//   신청이 서버에 접수된 뒤에만 window.gadsLead(등록번호) → '신청완료' 전환 1건. 이름 · 전화번호는 보내지 않음
 //   직원 화면(staff/)에는 넣지 말 것. 진짜 주소(rental-home.kr)에서만 켜짐 — 로컬 · 미리보기 신청이 광고 숫자에 섞이지 않게
 (function () {
   var id = String(window.GADS_ID || '').trim(), label = String(window.GADS_LABEL || '').trim();

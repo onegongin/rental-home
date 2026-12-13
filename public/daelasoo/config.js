@@ -6,6 +6,6 @@ window.CC_SYNC_URL = '';
 // 그 전에는 Cloudflare 시험용 키(항상 통과)
 window.HWIP_TS_KEY = '0x4AAAAAAGC-i_g1Eh_tFw6l';
 
-// 구글 애즈 측정 (measure.js) — 목표 › 전환 › '예약' › 태그 직접 설치에 나오는 값. 비밀값 아님. 비우면 꺼짐
-window.GADS_ID = '';      // 전환 ID  예: AW-12345678901
-window.GADS_LABEL = '';   // 전환 라벨
+// 구글 애즈 측정 (measure.js) — 목표 › 전환 › '첨단대라수_관심등록_신청완료' › 태그 직접 설치에 나오는 값. 비밀값 아님. 비우면 꺼짐
+window.GADS_ID = 'AW-11401862962';      // 전환 ID
+window.GADS_LABEL = 'hKZ7CMTP0MsdELK-6rwq';   // 전환 라벨 (첨단대라수_관심등록_신청완료, 2026-12-14)
