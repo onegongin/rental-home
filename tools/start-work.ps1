@@ -11,6 +11,7 @@ $Sites = @(
   @{ n = '화정아이파크 (site_Ipark)';          d = 'site_Ipark';       url = 'https://github.com/onegongin/hwajeong-ipark.git'; br = 'preview'; auto = $false },
   @{ n = '123공실 · 광주 오피스텔 (site_op)';  d = 'site_op';          url = 'https://github.com/onegongin/123GongSil.git';     br = 'main';    auto = $false },
   @{ n = '첨단대라수1차 홍보영상 · 광고 (SSD 내부 폴더)'; ssdPath = '[2026년도]\[2605 첨단대라수 1차분양전환]\내부' }   # 영상 5GB — GitHub 에 없음, SSD 에서 바로 엶 (2026-12-08 대표)
+  @{ n = '쇼츠 제작 (SSD 007.Shorts)'; ssdPath = '007.Shorts' }   # GitHub 에 없음, SSD 에서 바로 엶 (2026-12-16 대표)
 )
 function Ok($t)   { Write-Host "  [완료] $t" -ForegroundColor Green }
 function Warn($t) { Write-Host "  [확인] $t" -ForegroundColor Yellow }
@@ -46,7 +47,7 @@ if ($p.ssdPath) {
   $open = Find-SsdFolder $p.ssdPath
   if (-not $open) { Warn 'SSD(Samsung_T5)를 찾지 못했습니다 — SSD 를 꽂고 다시 실행해 주세요'; exit 1 }
   Ok "SSD 폴더: $open"
-  if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { Warn '이 PC 에 영상 프로그램(ffmpeg)이 없습니다 — 영상을 만들 때는 그 폴더의 노트북_환경설정.ps1 을 먼저 실행하세요' }
+  if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { Warn '이 PC 에 영상 프로그램(ffmpeg)이 없습니다 — 영상을 만들 때는 그 폴더의 환경설정 파일(…환경설정.ps1)을 먼저 실행하세요' }
   Write-Host ''
   Write-Host '  VS Code 가 열리면 Claude 에게 "이어서" 라고 말해 주세요. 끝나면 [하드웨어 안전하게 제거] 후 SSD 를 빼세요.' -ForegroundColor Cyan
   if ($env:START_WORK_NOOPEN) { Ok '(시험 실행 — 열지 않음)' } elseif (Get-Command code -ErrorAction SilentlyContinue) { code $open } else { Warn 'VS Code 명령(code)을 찾지 못했습니다 — VS Code 에서 [파일 > 폴더 열기] 로 위 폴더를 여세요'; Start-Process explorer.exe "`"$open`"" }
