@@ -2,13 +2,13 @@
 import { J, body, ip, device } from '../lib/http.js';
 import { can } from '../core/permissions.js';
 import { maskDeep, unmask } from '../core/mask.js';
-import { pkSigner, withPk } from './pk.js';
+import { pkSigner, withPk, personBase } from './pk.js';
 import { pullRows, getMany, getOne, putRows, histRows, parse } from '../repo/kv.js';
 import { audit } from '../repo/audit.js';
 import { staffComments } from './comments.js';
 import { staffUnits } from './units.js';
 import { staffConv } from './conv.js';
-import { cleanupPub, syncConv, getConv } from '../repo/conv.js';
+import { cleanupPub, syncConv, getConv, convBeforeCard, clearConv, allCards } from '../repo/conv.js';
 import { UNIT } from '../core/units.js';
 import { staffConsult } from './consult.js';
 import { staffReport } from './report.js';
@@ -142,6 +142,16 @@ export async function staffApi(req, env, url, u) {
       if (v.kind !== 'client' || !ct.unit || !UNIT[ct.unit] || !CTS[ct.prog]) continue;
       const cur0 = await getConv(db, ct.unit); if (cur0 && cur0.status === CTS[ct.prog]) continue;
       if (can(u, 'conv.edit', null, perms)) { await syncConv(db, ct.unit, CTS[ct.prog], u.name); await audit(db, { who: u.name, ip: ip(req), dev: device(req), act: '전환 상태', target: '세대 ' + ct.unit, detail: ((cur0 && cur0.status) || '미정') + ' → ' + CTS[ct.prog] + ' (상담카드 계약관리)' }); } }
+    // 계약관리 해제 (2026-12-24): 가계약 · 계약중을 끄거나 카드를 지웠고, 그 호실에 진행 중인 손님(손님별 최근 카드)이 없으면 전환상태를 상담카드가 바꾸기 전으로
+    { const CTS = { 가계약: 1, 계약중: 1, 계약완료: 1 }, off = new Set();
+      for (const x of kvRows) { if (x.s !== 'c') continue; const v = parse(x.v) || {}, ct = v.ct || {}; if (v.kind === 'client' && ct.unit && UNIT[ct.unit] && (v.deleted || !CTS[ct.prog])) off.add(ct.unit); }
+      if (off.size && can(u, 'conv.edit', null, perms)) { let last = null;
+        for (const id of off) { const c0 = await getConv(db, id); if (!c0 || !['가계약', '계약중'].includes(c0.status)) continue;
+          if (!last) { last = {}; for (const [k, v] of await allCards(db)) { if (v.kind !== 'client' || v.deleted || !v.ct) continue; const pk = personBase(v) || k, t = Number(String(k).replace(/\D/g, '').slice(0, 13)) || 0; if (!last[pk] || t > last[pk].t) last[pk] = { t, v }; } }
+          if (Object.values(last).some(x => x.v.ct.unit === id && CTS[x.v.ct.prog])) continue;
+          const prev = await convBeforeCard(db, id);
+          if (prev && prev !== '미정') await syncConv(db, id, prev, u.name); else await clearConv(db, id);
+          await audit(db, { who: u.name, ip: ip(req), dev: device(req), act: '전환 상태', target: '세대 ' + id, detail: c0.status + ' → ' + (prev || '미정') + ' (상담카드 계약관리 해제)' }); } } }
     if (kvRows.some(x => x.s === 'cfg' && x.k === 'listingCfg')) await rebuildPublic(db, u.name);
     return J({ ok: true, n: ok.length, rejected });
   }

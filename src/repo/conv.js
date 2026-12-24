@@ -91,3 +91,14 @@ export async function setPub(db, id, on, by, now = Date.now(), deal) {
     .bind(id, r.dong, r.band, r.type, r.kind, r.exclusive, now, by, d).run();
   return 'ok';
 }
+
+// 상담카드 계약관리 해제 (2026-12-24) — 가계약 · 계약중을 끄거나 카드를 지우면 상담카드가 바꾸기 전 상태를 찾음
+//   감사 기록 '전환 상태' 를 최근부터 거슬러 '(상담카드 계약관리)' 줄이 이어지는 동안의 맨 처음 '이전' 값. 없으면 null
+export async function convBeforeCard(db, id) {
+  const rows = (await db.prepare("SELECT detail FROM audit WHERE act = '전환 상태' AND target = ? ORDER BY id DESC LIMIT 50").bind('세대 ' + id).all()).results || [];
+  let prev = null;
+  for (const r of rows) { const m = /^(.*?) → (.*?) \(상담카드 계약관리\)$/.exec(String(r.detail || '')); if (!m) break; prev = m[1]; }
+  return prev;
+}
+export const clearConv = (db, id) => db.prepare('DELETE FROM unit_conv WHERE unit_id = ?').bind(id).run();
+export const allCards = async db => ((await db.prepare("SELECT k, v FROM kv WHERE s = 'c'").all()).results || []).map(r => { try { return [r.k, JSON.parse(r.v)]; } catch (e) { return null; } }).filter(x => x && x[1] && typeof x[1] === 'object');

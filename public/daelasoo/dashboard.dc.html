@@ -6307,10 +6307,13 @@ class Component extends DCLogic {
   // ── 계약관리 진행 → 동호배치표 (시안 r52 A안 확정 2026-11-17) ──
   //   손님별 가장 최근 계약관리 카드의 계약할 호실 · 단계(가계약 · 계약중 · 계약완료). 다른 호실로 바꾸거나 단계를 지우면 빠짐
   ctMap() { const S = this.state, last = {}, m = {};
-    (S.cards || []).forEach(c => { if (c.kind !== 'client' || c.deleted || !c.ct) return; const k = this.pKey(c) || c.id; if (!last[k] || this.gTs(c.id) > this.gTs(last[k].id)) last[k] = c; });
+    (S.cards || []).forEach(c => { if (c.kind !== 'client' || c.deleted || !c.ct) return; const k = this.ctPk(c); if (!last[k] || this.gTs(c.id) > this.gTs(last[k].id)) last[k] = c; });
     Object.values(last).forEach(c => { const ct = c.ct; if (ct.unit && this.CTK.includes(ct.prog) && (!m[ct.unit] || this.gTs(c.id) > this.gTs(m[ct.unit].c.id))) m[ct.unit] = { k: ct.prog, c }; }); return m; }
-  ctTrail(id, M) { const m = (M || this.ctMap())[id]; if (!m) return null; const S = this.state, ph = this.pKey(m.c);
-    const L = (S.cards || []).filter(c => c.kind === 'client' && !c.deleted && c.ct && c.ct.unit === id && c.ct.prog && (c.id === m.c.id || (ph && this.pKey(c) === ph))).sort((a, b) => this.gTs(a.id) - this.gTs(b.id));
+  // 사람 묶기: 연락처 → 그 번호, 연락처 없으면 서버 이름 표시(n…, 막 저장해 아직 없으면 같은 이름 카드의 것) (2026-12-24: 연락처 없는 카드는 가계약을 꺼도 예전 카드가 남았음)
+  ctPk(c) { const p = this.pKey(c); if (p) return p; if (c.pk && c.pk[0] === 'n') return c.pk; const nm = String(c.name || '').trim(); if (!nm || /\*/.test(nm)) return c.id;
+    const o = (this.state.cards || []).find(x => x !== c && x.kind === c.kind && x.pk && x.pk[0] === 'n' && String(x.name || '').trim() === nm); return o ? o.pk : 'nm|' + nm; }
+  ctTrail(id, M) { const m = (M || this.ctMap())[id]; if (!m) return null; const S = this.state, ph = this.ctPk(m.c);
+    const L = (S.cards || []).filter(c => c.kind === 'client' && !c.deleted && c.ct && c.ct.unit === id && c.ct.prog && (c.id === m.c.id || this.ctPk(c) === ph)).sort((a, b) => this.gTs(a.id) - this.gTs(b.id));
     const ci = this.CTK.indexOf(m.k); return { cur: m.k, ci, last: m.c, steps: this.CTK.slice(0, ci + 1).map(k => { const cs = L.filter(c => c.ct.prog === k); return { k, first: cs[0] || null, c: cs[cs.length - 1] || null }; }) }; }
   ctKv(c) { if (!c) return []; const ct = c.ct || {}, sv = this.seeCust(c), w = v => Number(v) ? (Number(v) / 1e4).toLocaleString() + '만' : '', md = v => v ? String(v).slice(5).replace('-', '.') : '';
     return [['계약자', [sv ? c.name : this.maskN(c.name), sv ? c.phone : this.maskP(c.phone)].filter(Boolean).join(' · ')], ['적용가', (ct.basis === 'benefit' ? '10.16 혜택가' : '매입보장가') + (Number(ct.price) ? ' ' + (Number(ct.price) / 1e8).toFixed(2) + '억' : '')], ['계약금', w(ct.dep)], ['입금예정', md(ct.date)], ['자금', ct.fund && ct.fund !== '미정' ? ct.fund : ''],
