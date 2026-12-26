@@ -67,6 +67,18 @@
 - 공인중개사 대표, 코딩 초보. 전문 용어는 괄호 안에 쉬운 말로. **답변 · 질문 · 보고는 한국어로.**
 - 결정이 필요하면 2~3가지 선택지 + 추천안을 먼저 제시. 결과 보고는 짧게: 무엇이 바뀌었나 / 어디서 확인하나 / 다음 할 일 1개.
 
+## 유튜브 영상 (2026-12-27 대표 결정)
+- 영상 편집 · 자막은 **hyperframes** 스킬로 한다. `hyperframes`(사용자 폴더 것)를 쓴다 — `hyperframes:hyperframes`(플러그인 것)는 2026-12-27 확인 때 받을 버전(0.9.105)이 없어 실행 안 됨. 렌더(영상 뽑기)는 `HYPERFRAMES_BROWSER_PATH` = 이 PC 크롬 경로로 됨(전용 브라우저는 안 받음).
+- **yt-shorts 는 긴 영상에서 구간을 자를 때만** 쓴다. 자를 때 `--srt` 를 넣지 않는다(넣으면 yt-shorts 가 자막을 새김) → 자막은 hyperframes 로.
+- yt- 스킬 12개는 사용자 폴더 `.claude/skills/` 에 있음(PC마다 따로 설치). 이 PC 는 `python3` 이 안 되니 스킬 설명의 `python3` 은 `python` 으로 실행.
+- **다른 PC 에서 처음 쓸 때**: https://github.com/pedrambuilds/youtube-agent-skill 의 skills/yt-* 12개를 그 PC 사용자 폴더 `.claude/skills/` 에 복사(같은 이름 있으면 먼저 묻기) · hyperframes 스킬 · Python · FFmpeg · Node.js 있는지 확인(없으면 설치 전에 묻기) · 이 '유튜브 영상' 규칙을 그 PC `~/.claude/CLAUDE.md` 에도 넣기.
+
+## 이어서 할 일 (2026-12-27, 검색 진단 68점 — 사이트는 아직 안 고침)
+- 대표에게 고칠지 물어본 것(답 아직): ① [관심등록하기] · `?reg=1` 이 '매도' 창으로 열림 → 신규고객으로 (dashboard.dc.html `gBlank('seller', '')` 2곳) ② 손님 호실 창에 직원용 칸('수분양자 미입력' · [상담카드 →]) 보임 → 숨기기 (`oldOwner` · `oldStatus` · `writeCard`) ③ 자주 묻는 질문 '호실을 누르면 금액이 나옵니다'가 사실과 다름 → site.json 고치고 `node tools/apply_site.mjs`.
+- 대표 확인 필요: 공개 세대 4곳 입주 시기(101동 80B · 104동 59B · 102동 80A · 103동 59A, 즉시 / 협의) · 입주청소 혜택 12-31 끝 / 연장.
+- 대표가 직접: 네이버 플레이스 홈페이지 주소를 rental-home.kr 로 · 예전 아임웹 페이지의 '원금보장' 표현 고치기.
+- 진단 보고서 `rental-home.kr-audit/` 는 진단한 PC 에만 있음(git 에 안 올림).
+
 ## 배포 모드
 현재 기본값: **미리보기자동** (R5 배포 전까지는 커밋 · push 만) — 테스트 통과 시 `preview` 브랜치 push, 대표가 "본 사이트에 올려줘" 할 때만 `main`. push 전에 한 줄로 알림. 비밀값(.dev.vars · 토큰 · 키 · PIN)은 절대 커밋하지 않는다.
 
