@@ -615,6 +615,31 @@ div:has(>ul[data-hl=RESORT])>div button,div:has(>ul[data-hl=PREMIUM])>div button
 .hwlb-kan{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(176px,1fr);gap:8px;overflow-x:auto;padding-bottom:6px;align-items:start}
 .hwld-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media (max-width:560px){.hwlb-kan{grid-auto-columns:78%;scroll-snap-type:x mandatory}.hwlb-kan>*{scroll-snap-align:start}.hwld-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hwld-dim{padding:0!important;align-items:flex-end!important}.hwld-win{border-radius:18px 18px 0 0!important;max-height:92vh;overflow-y:auto!important}}
+/* 휴대폰 · 펼친 폴드 팝업 = 아래 시트 (시안 r89 A안 확정 2026-12-29) — 1100px 이상(PC)은 그대로. 사진 작게 왼쪽 · 글 오른쪽 · 단추 항상 보임 */
+@media (max-width:1099px){
+html:root [data-m=cpov][data-m]{padding:0!important;align-items:flex-end!important;background:rgba(0,0,0,.28)!important;overflow:hidden!important}
+html:root [data-m=cpov] [data-m=cpgrp]{width:100%!important;max-width:560px!important;max-height:none!important;margin:0 auto!important;gap:0!important;overflow:visible!important}
+html:root [data-m=cpgrp]>div{width:100%}
+html:root [data-m=cpgrp] [data-m=cpcard]{width:100%!important;max-width:none!important;max-height:calc(100vh - 24px)!important;max-height:calc(100dvh - 24px)!important;border-radius:20px 20px 0 0!important;padding-bottom:env(safe-area-inset-bottom)}
+html:root [data-m=cpcard] [data-m=cppager]{order:-1!important;justify-content:flex-end!important;gap:2px!important;padding:4px 6px 0 16px!important;border-top:0!important;background:#fff!important}
+html:root [data-m=cppager] [data-m=cplb]{display:block!important;margin-right:auto;font-size:13px;font-weight:800;color:#6e6e73}
+html:root [data-m=cppager]>div{display:none!important}
+html:root [data-m=cppager]>button{width:40px!important;height:40px!important;border:0!important;background:none!important;font-size:22px!important}
+html:root [data-m=cpcard] [data-m=cpim]{width:auto!important;height:min(46vh,100vw)!important;aspect-ratio:auto!important;background-size:contain!important;background-color:#f5f5f7!important}
+html:root [data-m=cptxt]{min-height:0!important}
+html:root [data-m=cptxt]>div:nth-of-type(2){max-height:42vh;overflow-y:auto}
+html:root [data-m=cpin]:has([data-m=cpit]){display:grid!important;grid-template-columns:128px minmax(0,1fr);column-gap:14px;padding:0 16px}
+html:root [data-m=cpin]:has([data-m=cpit])>*{grid-column:1/-1}
+html:root [data-m=cpin]:has([data-m=cpit])>:is([data-m=cppager],[data-m=cpfl],[data-m=cpft]){margin:0 -16px!important}
+html:root [data-m=cpin]:has([data-m=cpit])>[data-m=cpim]{grid-column:1!important;grid-row:2/4;width:128px!important;height:128px!important;border-radius:12px;background-size:cover!important;margin:6px 0 12px;align-self:center}
+html:root [data-m=cpin] [data-m=cpit]{display:contents!important}
+html:root [data-m=cpin]:has([data-m=cpit])>[data-m=cppager]{grid-row:1}html:root [data-m=cpin]:has([data-m=cpit])>[data-m=cpfl]{grid-row:5}html:root [data-m=cpin]:has([data-m=cpit])>[data-m=cpft]{grid-row:6}
+html:root [data-m=cpit]>div{grid-column:2;text-align:left!important}
+html:root [data-m=cpit]>div:first-of-type{grid-row:2;align-self:end;font-size:17px!important}
+html:root [data-m=cpit]>div:nth-of-type(2){grid-row:3;align-self:start;font-size:13.5px!important;line-height:1.5!important;margin:6px 0 12px;word-break:keep-all;max-height:34vh;overflow-y:auto}
+html:root [data-m=cpit]>div:only-of-type{grid-row:2/4;align-self:center}
+html:root [data-m=cpit]>a{grid-column:1/-1;grid-row:4;height:46px!important;margin:0 0 12px!important;font-size:15px!important;border-radius:12px!important}
+}
 </style>
 </helmet>
 <div data-m="root" style="min-height:100vh">
@@ -4445,32 +4470,33 @@ div:has(>ul[data-hl=RESORT])>div button,div:has(>ul[data-hl=PREMIUM])>div button
     </sc-if>
 
     <sc-if value="{{ cpShow }}" hint-placeholder-val="{{ false }}">
-    <div onClick="{{ cpClose }}" style="position:fixed;inset:0;z-index:94;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow-y:auto">
+    <div data-m="cpov" onClick="{{ cpClose }}" style="position:fixed;inset:0;z-index:94;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow-y:auto">
       <div data-m="cpgrp" onClick="{{ stop }}" style="display:flex;flex-direction:column;align-items:center;gap:12px;max-width:100%;margin:auto">
         <div style="display:flex;gap:16px;align-items:stretch;justify-content:center;max-width:100%">
-          <sc-for list="{{ cp2.cards }}" as="c"><div data-m="cpcard" style="position:relative;width:{{ c.w }};max-width:calc(100vw - 32px);max-height:calc(100vh - 90px);overflow-y:auto;overflow-x:hidden;background:#fff;border-radius:18px;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35);flex-shrink:1;min-width:0"><div style="position:{{ c.pos }};inset:0;display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:{{ c.ov }}">
-            <sc-if value="{{ c.imgLink }}" hint-placeholder-val="{{ false }}"><a href="{{ c.link }}" onClick="{{ c.go }}" target="{{ c.tgt }}" rel="noopener" style="display:block;width:100%;aspect-ratio:1 / 1;flex-shrink:0;background:#eee center / cover no-repeat;background-image:{{ c.img }}"></a></sc-if>
-            <sc-if value="{{ c.imgNoLink }}" hint-placeholder-val="{{ false }}"><div style="width:100%;aspect-ratio:1 / 1;flex-shrink:0;background:#eee center / cover no-repeat;background-image:{{ c.img }}"></div></sc-if>
-            <sc-if value="{{ c.isText }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;min-height:240px;flex:1">
+          <sc-for list="{{ cp2.cards }}" as="c"><div data-m="cpcard" style="position:relative;width:{{ c.w }};max-width:calc(100vw - 32px);max-height:calc(100vh - 90px);overflow-y:auto;overflow-x:hidden;background:#fff;border-radius:18px;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35);flex-shrink:1;min-width:0"><div data-m="cpin" style="position:{{ c.pos }};inset:0;display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:{{ c.ov }}">
+            <sc-if value="{{ c.imgLink }}" hint-placeholder-val="{{ false }}"><a href="{{ c.link }}" onClick="{{ c.go }}" target="{{ c.tgt }}" rel="noopener" data-m="cpim" style="display:block;width:100%;aspect-ratio:1 / 1;flex-shrink:0;background:#eee center / cover no-repeat;background-image:{{ c.img }}"></a></sc-if>
+            <sc-if value="{{ c.imgNoLink }}" hint-placeholder-val="{{ false }}"><div data-m="cpim" style="width:100%;aspect-ratio:1 / 1;flex-shrink:0;background:#eee center / cover no-repeat;background-image:{{ c.img }}"></div></sc-if>
+            <sc-if value="{{ c.isText }}" hint-placeholder-val="{{ true }}"><div data-m="cptxt" style="display:flex;flex-direction:column;min-height:240px;flex:1">
               <div style="background:{{ c.color }};color:#fff;font-size:19px;font-weight:800;line-height:1.35;padding:20px 20px 16px;text-align:center">{{ c.head }}</div>
               <div style="padding:16px 20px;font-size:14px;line-height:1.7;color:#1d1d1f;white-space:pre-wrap;flex:1;text-align:center">{{ c.body }}</div>
               <sc-if value="{{ c.txtLink }}" hint-placeholder-val="{{ false }}"><a href="{{ c.link }}" onClick="{{ c.go }}" target="{{ c.tgt }}" rel="noopener" style="margin:0 20px 18px;height:42px;flex-shrink:0;border-radius:10px;background:{{ c.color }};color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none">{{ c.btn }}</a></sc-if>
             </div></sc-if>
-            <sc-if value="{{ c.imgText }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:8px;padding:14px 20px 16px">
+            <sc-if value="{{ c.imgText }}" hint-placeholder-val="{{ false }}"><div data-m="cpit" style="display:flex;flex-direction:column;gap:8px;padding:14px 20px 16px">
               <sc-if value="{{ c.head }}" hint-placeholder-val="{{ false }}"><div style="font-size:18px;font-weight:800;line-height:1.35;color:{{ c.color }};text-align:center">{{ c.head }}</div></sc-if>
               <sc-if value="{{ c.body }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;line-height:1.7;color:#1d1d1f;white-space:pre-wrap;text-align:center">{{ c.body }}</div></sc-if>
               <sc-if value="{{ c.btnShow }}" hint-placeholder-val="{{ false }}"><a href="{{ c.link }}" onClick="{{ c.go }}" target="{{ c.tgt }}" rel="noopener" style="margin-top:4px;height:42px;border-radius:10px;background:{{ c.color }};color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none">{{ c.btn }}</a></sc-if>
             </div></sc-if>
-            <sc-if value="{{ c.hasFiles }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-top:1px solid #ececf0;background:#fafafa">
+            <sc-if value="{{ c.hasFiles }}" hint-placeholder-val="{{ false }}"><div data-m="cpfl" style="display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-top:1px solid #ececf0;background:#fafafa">
               <sc-for list="{{ c.files }}" as="f"><a href="{{ f.url }}" download="{{ f.name }}" style="display:flex;align-items:center;gap:8px;min-height:42px;border:1px solid #d2d2d7;border-radius:10px;background:#fff;padding:0 12px;font-size:13px;font-weight:700;color:#1d1d1f;text-decoration:none"><span>{{ f.ico }}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ f.name }}</span><span style="color:#0066cc;font-size:12px;white-space:nowrap">📎 받기 · {{ f.size }}</span></a></sc-for>
             </div></sc-if>
             <sc-if value="{{ c.many }}" hint-placeholder-val="{{ false }}"><div data-m="cppager" style="order:1;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 12px;border-top:1px solid #ececf0;flex-shrink:0;background:#fafafa">
+              <span data-m="cplb" style="display:none">{{ c.lb }}</span>
               <button onClick="{{ c.prev }}" aria-label="이전" style="width:32px;height:32px;border:1px solid #d2d2d7;border-radius:9999px;background:#fff;font-size:17px;cursor:pointer">‹</button>
               <div style="display:flex;gap:6px;align-items:center"><sc-for list="{{ c.dots }}" as="d"><button onClick="{{ d.go }}" aria-label="넘기기" style="width:{{ d.w }};height:7px;border:none;padding:0;border-radius:9999px;background:{{ d.bg }};cursor:pointer"></button></sc-for></div>
               <span style="font-size:12px;font-weight:700;color:#3a3a3c;min-width:38px;text-align:center">{{ c.pageText }}</span>
               <button onClick="{{ c.next }}" aria-label="다음" style="width:32px;height:32px;border:1px solid #d2d2d7;border-radius:9999px;background:#fff;font-size:17px;cursor:pointer">›</button>
             </div></sc-if>
-            <div style="display:flex;border-top:1px solid #ececf0;margin-top:auto;flex-shrink:0">
+            <div data-m="cpft" style="display:flex;border-top:1px solid #ececf0;margin-top:auto;flex-shrink:0">
               <sc-if value="{{ c.noPv }}" hint-placeholder-val="{{ true }}"><button onClick="{{ c.hide }}" style="flex:1;height:46px;border:none;border-right:1px solid #ececf0;background:#fff;font-size:13.5px;font-weight:600;color:#3a3a3c;cursor:pointer">오늘 하루 보지 않기</button></sc-if>
               <sc-if value="{{ c.isPv }}" hint-placeholder-val="{{ false }}"><span style="flex:1;height:46px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#8e8e93;border-right:1px solid #ececf0">미리 보기 (손님 화면 모양)</span></sc-if>
               <button onClick="{{ c.close }}" style="flex:1;height:46px;border:none;background:#fff;font-size:13.5px;font-weight:800;color:#1d1d1f;cursor:pointer">닫기</button>
@@ -5700,7 +5726,7 @@ class Component extends DCLogic {
       /* 기간 한정 혜택 띠 (시안 r84 A안 확정 2026-12-05): until(한국 날짜) 지나면 숨김 · [방문예약] = 방문예약 창 + 관심 칸 */
       ...(M => ({ hasPromo: !!(M.tEm || M.t1) && !(M.until && new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) > M.until),
         pm: { icon: M.icon || '🎁', tag: M.tag || '', t1: M.t1 || '', tEm: M.tEm || '', desc: M.desc || '', descM: M.descM || M.desc || '', ddL: M.ddL || '', dd: M.dd || '', hasNews: !!M.news, news: M.news ? 'news/' + M.news : '#',
-          visit: () => this.setState({ gRegOpen: true, gReg: Object.assign(this.gBlank(D.generic ? 'client' : 'buyer', ''), { kind: D.generic ? 'client' : 'buyer', visit: true, err: '', interest: M.interest || '' }) }) } }))(C.promo || {}),
+          visit: () => this.setState({ gRegOpen: true, gReg: Object.assign(this.gBlank(D.generic ? 'client' : 'buyer', ''), { kind: D.generic ? 'client' : 'buyer', visit: true, err: '', interest: M.interest || '' }) }) } }))((p => p.next && new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) >= p.next.from ? Object.assign({}, p, { until: p.next.until, dd: p.next.dd }) : p)(C.promo || {})),   /* next = 자동 연장 (2026-12-29 대표) */
       ...(H => ({ hasHedge: !!H.hl1, hg: { tag1: H.tag1 || '', tag2: H.tag2 || '', hl1: H.hl1 || '', hl2: H.hl2 || '', sub0: H.sub0 || '', subU: H.subU || '', desc1: H.desc1 || '', desc2: H.desc2 || '', link: H.link || '#',
         bear: P(H.bear), qr: P(H.qr), giftT: H.giftT || '', giftA: String(H.giftT || '').replace(/\([^()]*\)\s*$/, ''), giftB: (String(H.giftT || '').match(/\([^()]*\)\s*$/) || [''])[0],   /* 괄호 글 '(사업자 부담)' 한 덩어리 (시안 r86) */ giftS: H.giftS || '', fine: H.fine || '', reg: () => this.setState({ gRegOpen: true, gReg: Object.assign(this.gBlank('client', ''), { interest: '헷지했지 매입보장 혜택 상담' }) }),
         steps: (H.steps || []).map((s, i) => ({ n: String(i + 1), t: s[0], s: s[1] })), why: (H.why || []).map(w => ({ t: w[0], s: w[1] })),
@@ -6627,7 +6653,7 @@ class Component extends DCLogic {
     // 팝업 보여 주기 (2026-11-04 대표): PC = 한 번에 최대 3개 나란히 (화면 폭 따라 3 · 2 · 1개), 4개부터 3개씩 넘겨 보기 · 휴대폰 = 순서대로 한 장씩 넘겨 보기
     //   여러 개가 나란히면 카드마다 '오늘 하루 보지 않기 | 닫기' (그 팝업만), 한 장씩이면 모두 닫기
     const cpL = this.popShowList(guestOnly, pAct, pHid, pTd), cpN = cpL.length, cpVw = S.vw || (typeof window !== 'undefined' ? window.innerWidth : 1280);
-    const cpPer = Math.max(1, Math.min(cpN, cpVw >= 1240 ? 3 : cpVw >= 860 ? 2 : 1)), cpPages = Math.max(1, Math.ceil(cpN / cpPer)), cpPg = Math.min(S.cpI || 0, cpPages - 1);
+    const cpPer = Math.max(1, Math.min(cpN, cpVw >= 1240 ? 3 : cpVw >= 1100 ? 2 : 1)), cpPages = Math.max(1, Math.ceil(cpN / cpPer)), cpPg = Math.min(S.cpI || 0, cpPages - 1);
     const cpExt = l => /^https?:\/\//i.test(l), cpTM = { city: 'gcity', plan: 'gcity', overview: 'guest', board: 'gboard', option: 'goption', price: 'gprice', list: 'glist', news: 'gnews' };
     const cpSeen = ids => { const o = {}; ids.forEach(id => { o[id] = true; }); this.setState(ss => ({ popSeen: Object.assign({}, ss.popSeen, o) })); };
     const cpHideIds = ids => { try { const o = JSON.parse(localStorage.getItem(this.k('cc-pop-hide')) || '{}'); ids.forEach(id => { o[id] = pTd; }); localStorage.setItem(this.k('cc-pop-hide'), JSON.stringify(o)); } catch (x) {} cpSeen(ids); };
@@ -6643,7 +6669,7 @@ class Component extends DCLogic {
       hide: () => S.popPv ? this.setState({ popPv: null, cpI: 0 }) : cpHideIds(cpPer === 1 ? cpL.map(p => p.id) : [cpP.id]) });
     const cpPage = cpL.slice(cpPg * cpPer, cpPg * cpPer + cpPer), cpHasImg = cpPage.some(p => p.kind === 'img');
     // 그림 팝업과 글만 팝업이 같은 화면이면 글만 팝업 높이는 그림 팝업에 맞춤 (2026-11-04 대표)
-    const cpNav = { many: cpPages > 1, pageText: (cpPg + 1) + ' / ' + cpPages,   /* 넘김 단추 = 팝업 카드 안쪽 아래 (시안 r86 확정 2026-12-10, 예전엔 카드 밖에 떠서 혜택 띠에 겹침) */
+    const cpNav = { many: cpPages > 1, lb: guestOnly || S.popPv ? '혜택 안내' : '안내', pageText: (cpPg + 1) + ' / ' + cpPages,   /* 넘김 단추 = 팝업 카드 안쪽 아래 (시안 r86 확정 2026-12-10, 예전엔 카드 밖에 떠서 혜택 띠에 겹침) */
       dots: Array.from({ length: cpPages }, (_, i) => ({ w: i === cpPg ? '18px' : '7px', bg: i === cpPg ? '#1d1d1f' : '#c7c7cc', go: e => { e.stopPropagation(); this.setState({ cpI: i }); } })),
       prev: e => { e.stopPropagation(); this.setState({ cpI: (cpPg - 1 + cpPages) % cpPages }); }, next: e => { e.stopPropagation(); this.setState({ cpI: (cpPg + 1) % cpPages }); } };
     const cpV = !cpN ? null : Object.assign({ cards: cpPage.map((p, k) => Object.assign(cpCard(p), cpHasImg && p.kind !== 'img' ? { pos: 'absolute', ov: 'auto' } : { pos: 'static', ov: 'visible' }, k === cpPage.length - 1 ? cpNav : { many: false })) }, cpNav);

@@ -18,6 +18,7 @@ import { autoBackup } from './backup/index.js';
 import { isSeoPath, seoApi } from './seo/index.js';
 import { popCleanup } from './popups/index.js';
 import { govSync } from './gov/index.js';
+import { promoOn, promoHtml } from './core/promo.js';
 
 // 단지 주소 앞머리 = SITE_URL 의 경로 (예: /daelasoo). 검색용 주소는 그 아래에서만 만든다 — 맨 앞 / 는 rental-home 첫 화면
 const basePath = env => { try { return new URL(env.SITE_URL).pathname.replace(/\/$/, ''); } catch (e) { return ''; } };
@@ -46,7 +47,12 @@ export default {
   async fetch(req, env0, ctx) {
     const mv = moveTo(new URL(req.url), env0); if (mv) return Response.redirect(mv, 301);   // 예전 주소 · www → rental-home.kr (2026-11-18)
     const url = new URL(req.url), p = url.pathname, sp = subPath(p, basePath(env0)), seo = sp !== null && isSeoPath(sp, env0);
-    if (!p.startsWith('/api/') && !seo) return env0.ASSETS.fetch(req);
+    if (!p.startsWith('/api/') && !seo) {
+      const res = await env0.ASSETS.fetch(req);
+      if (req.method !== 'GET' || res.status !== 200 || !promoOn() || !['/', basePath(env0) + '/'].includes(p)) return res;
+      const h = new Headers(res.headers); h.delete('etag'); h.delete('content-length');   // 링크 미리보기 설명의 혜택 기간 (src/core/promo.js)
+      return new Response(promoHtml(await res.text()), { status: 200, headers: h });
+    }
     const conn = openDb(env0);
     if (!conn) return J({ ok: false, err: 'DB 연결 없음 (wrangler.jsonc 의 d1_databases 또는 DB_DRIVER · SUPABASE_DB_URL 확인)' }, 500);
     const env = withDb(env0, ctx, conn);
