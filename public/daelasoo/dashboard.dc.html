@@ -188,6 +188,15 @@ html:root [data-m=hd2]:has([data-m=kpis]>button:nth-child(2))>[data-m=kpis]{disp
 html:root [data-m=hd2]:has([data-m=kpis]>button:nth-child(2))>[data-m=kpis]>button{flex:0 0 auto!important;min-width:128px!important;width:auto!important;scroll-snap-align:start}
 html:root [data-m=hd2]:has([data-m=kpis]>button:nth-child(2))>[data-m=tb2]{flex:1 1 100%!important}
 }
+/* 손님 상단 보드 (펼친 폴드 · 태블릿, 2026-12-29 대표): 총세대 칸이 폭을 다 가져가 APT 칸의 59C · 80㎡ 가 잘리던 것 → 총세대는 좁게, APT 가 나머지. 760px 이하는 59 · 80 두 줄 */
+@media (min-width:561px) and (max-width:1099px){
+html:root [data-m=hd2]>[data-m=kpis]:not(:has(>button:nth-child(2)))>button{flex:0 0 128px!important;width:128px!important;min-width:0!important}
+}
+@media (min-width:561px) and (max-width:760px){
+html:root [data-m=hd2]:not(:has([data-m=kpis]>button:nth-child(2)))>[data-m=tb2]{grid-template-columns:52px minmax(0,1fr)!important}
+html:root [data-m=hd2]:not(:has([data-m=kpis]>button:nth-child(2)))>[data-m=tb2] [data-m=tb2tag]{grid-row:1 / 3}
+html:root [data-m=hd2]:not(:has([data-m=kpis]>button:nth-child(2)))>[data-m=tb2] [data-m=tb2it]{grid-column:2!important;border-left:0!important;justify-self:start!important;padding-block:3px!important}
+}
 @media (max-width:1099px){
 [data-m=nthd]{padding:12px 10px!important;gap:6px!important}
 [data-m=nthd]>div:first-child{flex:1 1 auto;min-width:0;overflow:hidden}
