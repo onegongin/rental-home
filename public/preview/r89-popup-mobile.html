@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 r89 · 휴대폰 팝업</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style-tokens.css">
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:22px;margin:0 0 6px}.lead{color:var(--sub);font-size:14px;margin:0 0 18px;line-height:1.7}.lead b{color:var(--fg)}
+.bar{position:sticky;top:0;z-index:50;background:var(--bg);padding:10px 0;display:flex;flex-direction:column;gap:8px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{height:40px;padding:0 14px;border-radius:10px;border:1px solid #d2d2d7;background:#fff;color:var(--fg);font:700 14px/1 inherit;font-family:inherit;cursor:pointer}
+.seg button.on{background:#c8381e;border-color:#c8381e;color:#fff}
+.desc{font-size:14px;line-height:1.7;margin:8px 0 18px;min-height:48px}
+.frames{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.fr{display:flex;flex-direction:column;gap:8px}.fr h3{font-size:14px;margin:0}.fr small{color:var(--sub);font-size:12.5px;line-height:1.5}
+.dev{border:8px solid #1d1d1f;border-radius:26px;overflow:hidden;background:#fff;position:relative}
+.scr{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#fff top/100% auto no-repeat;container-type:size}
+.re{align-self:flex-start;border:0;background:none;color:var(--link);font:700 13px inherit;font-family:inherit;padding:6px 0;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:13.5px;margin-top:30px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;line-height:1.5}th{font-size:12px;color:var(--sub);background:#fafafc}
+
+/* ── 팝업 공통 ── */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
+.dim.l{background:rgba(0,0,0,.28);align-items:flex-end}
+.pop{background:#fff;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.pop *{word-break:keep-all}
+.im{background:#eee center/cover no-repeat;flex:none}
+.tt{font-weight:800;line-height:1.3}.bd{color:#3a3a3c;line-height:1.5;white-space:pre-line}
+.go{display:flex;align-items:center;justify-content:center;border-radius:12px;color:#fff;font-weight:800;font-size:15px;height:46px;flex:none;border:0;font-family:inherit;width:100%}
+.ft{display:flex;border-top:1px solid #ececf0;flex:none}
+.ft button{flex:1;height:46px;border:0;background:#fff;font:600 14px inherit;font-family:inherit;color:#3a3a3c;cursor:pointer}
+.ft button+button{border-left:1px solid #ececf0;font-weight:800;color:#1d1d1f}
+.pg{display:flex;align-items:center;gap:2px}.pg button{width:40px;height:40px;border:0;background:none;font-size:22px;color:#3a3a3c;cursor:pointer}.pg span{font-size:13px;font-weight:700;color:#6e6e73;min-width:34px;text-align:center}
+/* 지금 */
+.now{width:calc(100cqw - 18px);max-width:480px;max-height:calc(100cqh - 17px);border-radius:18px;overflow-y:auto}
+.now .im{width:100%;aspect-ratio:1}.now .tx{padding:14px 20px 16px;text-align:center;display:flex;flex-direction:column;gap:8px;flex:none}.now .tt{font-size:18px}.now .bd{font-size:14px}
+/* A 아래 시트 */
+.sa{width:100%;max-width:560px;border-radius:20px 20px 0 0}
+.sa .top{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 0 16px;font-size:13px;font-weight:800;color:#6e6e73}
+.sa .row{display:flex;gap:14px;padding:2px 16px 12px;align-items:center}
+.sa .im{width:128px;height:128px;border-radius:12px}
+.sa .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.sa .tt{font-size:18px}.sa .bd{font-size:13.5px}
+.sa .gw{padding:0 16px 12px}
+/* B 가운데 카드 */
+.sb{width:min(calc(100cqw - 48px),400px);max-height:calc(100cqh - 32px);border-radius:18px;position:relative}
+.sb .im{width:100%;height:min(calc(100cqw - 48px),44cqh,400px);background-size:contain;background-color:#f5f5f7}
+.sb .tx{padding:12px 16px;text-align:center;display:flex;flex-direction:column;gap:6px}.sb .tt{font-size:17px}.sb .bd{font-size:13.5px}
+.sb .pg{justify-content:center;margin:-4px 0 -6px}
+/* C 작은 띠 */
+.sc{position:absolute;left:10px;right:10px;bottom:10px;max-width:520px;margin:0 auto;flex-direction:row;align-items:center;border-radius:16px;padding:8px 4px 8px 8px;gap:10px}
+.sc .im{width:56px;height:56px;border-radius:10px}.sc .tx{flex:1;min-width:0}.sc .tt{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sc .bd{font-size:12.5px;color:#6e6e73}
+.sc .go{width:auto;padding:0 14px;height:42px;font-size:14px}.sc .x{width:42px;height:44px;border:0;background:none;font-size:20px;color:#3a3a3c;cursor:pointer}
+</style></head><body><div class="wrap">
+<h1>휴대폰 팝업 시안 (r89)</h1>
+<p class="lead">지금 올라가 있는 팝업 3장 그대로입니다. 위 단추로 안을 바꾸고, 화면 속 ‹ › · 닫기도 눌러 보세요. <b>PC 화면은 바꾸지 않습니다.</b></p>
+<div class="bar"><div class="seg" id="seg"></div></div>
+<p class="desc" id="desc"></p>
+<div class="frames" id="frames"></div>
+<table><thead><tr><th>안</th><th>폴드8 바깥 화면을 덮는 높이</th><th>[닫기] 바로 보임</th><th>그림</th></tr></thead><tbody><tr><td>지금</td><td>97%</td><td>아니오 (밀어야 보임)</td><td>큼 383px</td></tr><tr><td><b>A안 (추천)</b></td><td>52%</td><td>예</td><td>작음 128px</td></tr><tr><td>B안</td><td>85%</td><td>예</td><td>중간 246px</td></tr><tr><td>C안</td><td>13%</td><td>예</td><td>아주 작음 56px</td></tr></tbody></table>
+</div>
+<script>
+const P=[{t:'입주청소 무상혜택',b:'관심등록 및 방문예약 고객 중\n계약하신 세대 한정 혜택',c:'#8e2c6e',g:'관심등록하기'},{t:'집값 떨어질 걱정 제로!!',b:'3년 편히 사시고,\n3년 뒤 분양가로 다시 사드립니다.',c:'#b25000',g:'헷지했지'},{t:'한정세대 무상혜택',b:'무상 올수리 인테리어 조명특화!!\n일부 세대 한정 혜택',c:'#c8381e',g:'현재 매물 보기'}];
+const V={now:['지금','사진이 화면을 거의 다 차지하고, [오늘 하루 보지 않기 · 닫기]는 팝업 안에서 아래로 밀어야 나옵니다.'],
+A:['A안 · 아래 시트 (추천)','아래쪽에서 올라오고 위로 사이트가 보입니다. 사진은 작게, 글은 크게. 단추는 항상 보이고 팝업 안에서 스크롤할 일이 없습니다.'],
+B:['B안 · 작은 카드','지금과 같은 가운데 팝업인데 화면 높이에 맞춰 사진을 줄입니다. 사진 속 글씨가 가장 잘 보이지만 여전히 화면을 많이 덮습니다.'],
+C:['C안 · 작은 띠','어둡게 덮지 않고 맨 아래에 띠 한 줄만 둡니다. 가장 편하지만 혜택이 눈에 덜 띕니다.']};
+const D=[['fold','Z폴드8 바깥 화면','보내 주신 화면과 같은 크기 (416×558)',416,558,.8],['phone','일반 휴대폰','390×664',390,664,.8],['open','Z폴드8 펼친 화면','884×980',884,980,.42]];
+let cur='A';const st={};
+const $=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
+const im=i=>`<div class="im" style="background-image:url(r89/pop${i+1}.jpg)"></div>`;
+const pg=i=>`<div class="pg"><button data-a="-1" aria-label="이전">‹</button><span>${i+1} / 3</span><button data-a="1" aria-label="다음">›</button></div>`;
+const ft='<div class="ft"><button data-a="x">오늘 하루 보지 않기</button><button data-a="x">닫기</button></div>';
+function html(v,i,k){if(v==='now'&&k==='open'){const c=j=>`<div class="pop now" style="width:420px">${im(j)}<div class="tx"><div class="tt" style="color:${P[j].c}">${P[j].t}</div><div class="bd">${P[j].b}</div><button class="go" style="background:${P[j].c}">${P[j].g}</button></div>${ft}</div>`;return `<div class="dim" style="gap:16px">${c(i)}${c((i+1)%3)}</div>`}const p=P[i],go=`<button class="go" style="background:${p.c}">${p.g}</button>`,tt=`<div class="tt" style="color:${p.c}">${p.t}</div>`,bd=`<div class="bd">${p.b}</div>`;
+ if(v==='now')return `<div class="dim"><div class="pop now">${im(i)}<div class="tx">${tt}${bd}${go}</div>${ft}<div style="display:flex;justify-content:center;flex:none">${pg(i)}</div></div></div>`;
+ if(v==='A')return `<div class="dim l"><div class="pop sa"><div class="top"><span>혜택 안내</span>${pg(i)}</div><div class="row">${im(i)}<div class="tx">${tt}${bd}</div></div><div class="gw">${go}</div>${ft}</div></div>`;
+ if(v==='B')return `<div class="dim"><div class="pop sb">${im(i)}<div class="tx">${tt}${bd}${go}${pg(i)}</div>${ft}</div></div>`;
+ return `<div class="pop sc">${im(i)}<div class="tx">${tt}<div class="bd">혜택 ${i+1} / 3</div></div>${go}<button class="x" data-a="x" aria-label="닫기">✕</button></div>`}
+function draw(){document.getElementById('desc').textContent=V[cur][1];
+ document.getElementById('seg').replaceChildren(...Object.keys(V).map(k=>{const b=$(`<button class="${k===cur?'on':''}">${V[k][0]}</button>`);b.onclick=()=>{cur=k;D.forEach(d=>st[d[0]]=0);draw()};return b}));
+ document.getElementById('frames').replaceChildren(...D.map(([k,n,s,w,h,z])=>{const i=st[k]??0;
+  const f=$(`<div class="fr"><h3>${n}</h3><small>${s}</small><div class="dev" style="width:${w*z+16}px;height:${h*z+16}px"><div class="scr" data-d="${k}" style="width:${w}px;height:${h}px;transform:scale(${z});background-image:url(r89/bg-${k}.jpg)">${i<0?'':html(cur,i,k)}</div></div><button class="re">팝업 다시 띄우기</button></div>`);
+  f.querySelector('.re').onclick=()=>{st[k]=0;draw()};
+  f.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{st[k]=b.dataset.a==='x'?-1:(i+ +b.dataset.a+3)%3;draw()});
+  return f}));}
+draw();
+</script></body></html>
